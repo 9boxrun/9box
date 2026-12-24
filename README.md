@@ -58,6 +58,7 @@ The wallet signs a Sign-In with Ethereum message for chain 4663. `api/auth/verif
 
 `api/chat.js` streams replies from Claude Haiku 5.5 (`claude-haiku-5-5`) through the Anthropic SDK.
 
+- A wallet without credits gets up to three free replies when `FREE_REPLIES_PER_DAY` is set. That number caps them for everyone together, because the site pays for them (`api/_lib/free.js`).
 - Before calling Claude it reserves the most the request can cost: prompt bytes at the cache-write rate plus 4096 output tokens. A token is at least one byte, so this hold covers the worst case.
 - Afterwards it charges the exact usage Anthropic reports, at Anthropic's prices plus `MARKUP_PCT`, and refunds the rest of the hold.
 - If the reader disconnects, the server keeps reading Claude's stream to the end, so billing stays exact.
@@ -132,6 +133,7 @@ flowchart LR
 | `DATABASE_URL` | Postgres. Tables (`nb_*`) are created on first use. |
 | `TREASURY_ADDRESS` | The wallet that receives deposits and creator fees. Set your own if you run a copy of this site. |
 | `MARKUP_PCT` | Optional percent on top of Anthropic's prices. Default 0. |
+| `FREE_REPLIES_PER_DAY` | Optional. How many free replies the site gives away per UTC day, in total. Default 0, which turns them off. |
 | `NINEBOX_TOKEN` | Optional override of the address in `shared/coin.js`. |
 | `RPC_URL` | Optional Robinhood Chain RPC. |
 | `SITE_URL` | Optional public URL, used for each coin's website link. Default https://9box.run. |
