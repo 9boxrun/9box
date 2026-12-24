@@ -1,5 +1,5 @@
 import { MODEL, PRICES, LONG_PROMPT, apiKey } from "./_lib/claude.js";
-import { CHAIN, MAX_OUTPUT_TOKENS, TREASURY, markupPct } from "./_lib/config.js";
+import { CHAIN, FREE_PER_WALLET, MAX_OUTPUT_TOKENS, TREASURY, freePerDay, markupPct } from "./_lib/config.js";
 import { json } from "./_lib/http.js";
 import { ponsKey } from "./_lib/pons.js";
 import { ethUsd } from "./_lib/price.js";
@@ -14,6 +14,7 @@ export async function GET() {
     treasury: TREASURY,
     ethUsd: usd,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
+    freeReplies: freePerDay() ? FREE_PER_WALLET : 0,
     model: { ...MODEL, longPromptTokens: LONG_PROMPT, short: price(PRICES.short), long: price(PRICES.long) },
     ready: { storage: !!store(), chat: !!apiKey(), loop: !!ponsKey() },
   });

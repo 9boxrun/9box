@@ -3,11 +3,13 @@
 // Events: {type:"thinking"}, {type:"text",text}, then {type:"done",stop,cost,payer} or {type:"error",error,cost}.
 // The most the reply can cost is reserved first; once it ends the difference is refunded,
 // so the charge is exactly what Anthropic's usage numbers say. Chats are not stored.
+// A wallet without credits gets a few free replies when FREE_REPLIES_PER_DAY is set.
 import { waitUntil } from "@vercel/functions";
 import { agentKey } from "./_lib/agents.js";
 import { MODEL, apiKey, cleanMessages, client, costMicro, describeError, holdMicro, systemPrompt } from "./_lib/claude.js";
 import { MAX_OUTPUT_TOKENS, markupPct } from "./_lib/config.js";
 import { facts } from "./_lib/facts.js";
+import { takeFree } from "./_lib/free.js";
 import { fail, readJson, sameOrigin, sessionAddress } from "./_lib/http.js";
 import { store } from "./_lib/store.js";
 
@@ -53,14 +55,18 @@ export async function POST(request) {
     if (r.ok) payer = { key: address, who: "you" };
     else short = r.balance;
   }
+  // Without credits, a wallet has a few replies on the house.
+  const free = payer ? null : await takeFree(address, hold);
+  if (free) payer = { key: "free", who: "free" };
   if (!payer) return fail(402, "Not enough credits for this message.", { need: hold, balance: short });
 
   let settled = false;
   const settle = async (charge) => {
     if (settled) return;
     settled = true;
-    const refund = hold - charge;
-    if (refund) await store().adjust(payer.key, refund);
+    if (free) {
+      if (!charge) await free.back();
+    } else if (hold !== charge) await store().adjust(payer.key, hold - charge);
     // Daily totals for the dashboards: how many replies and what they cost, never what was said.
     if (charge > 0) await store().addUsage({ key: payer.key, agent: agent?.id || "", micro: charge }).catch((e) => console.error("usage not recorded", e?.message));
   };
