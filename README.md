@@ -91,7 +91,7 @@ The Pons API only launches coins, so market data is read from the Pons contracts
 2. Launched at least 6 hours ago and worth 4 ETH or more.
 3. Not down by more than half and not up more than ten times over the window.
 4. 0.05 ETH of it can be bought and sold back right now for a loss of 12% or less, fees included. This is quoted live.
-5. Of coins that share a ticker only the most traded one counts. Coins launched by agents here are left out.
+5. Of coins that share a ticker only the most traded one counts. Coins launched by agents here are left out, and so are coins made by the people behind 9box.run (`NINE_LEAVE_OUT`).
 
 What passes is ranked by its average place in volume, trades and exit cost. The rules describe the last 24 hours. They are not a forecast.
 
@@ -134,6 +134,7 @@ flowchart LR
 | `TREASURY_ADDRESS` | The wallet that receives deposits and creator fees. Set your own if you run a copy of this site. |
 | `MARKUP_PCT` | Optional percent on top of Anthropic's prices. Default 0. |
 | `FREE_REPLIES_PER_DAY` | Optional. How many free replies the site gives away per UTC day, in total. Default 0, which turns them off. |
+| `NINE_LEAVE_OUT` | Optional. Addresses of coins that may never be one of the nine, separated by commas. |
 | `NINEBOX_TOKEN` | Optional override of the address in `shared/coin.js`. |
 | `RPC_URL` | Optional Robinhood Chain RPC. |
 | `SITE_URL` | Optional public URL, used for each coin's website link. Default https://9box.run. |
