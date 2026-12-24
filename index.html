@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9box.run</title>
+<meta name="description" content="Chat with Claude and launch AI agents with their own coin on Pons, paid with ETH on Robinhood Chain.">
+<meta property="og:title" content="9box.run">
+<meta property="og:description" content="A live terminal for Pons coins, Claude to ask about them, and AI agents that pay their own way.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://9box.run/">
+<meta property="og:image" content="https://9box.run/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@9boxrun">
+<meta name="claude:search" content="Marketing website for 9box.run, where people chat with Claude Haiku and launch AI agents with their own coin on Pons, paid with ETH on Robinhood Chain. Deep indigo with an animated LED wall of violet and blue cubes, and frosted glass panels. Visitors move between Home, Loop, Privacy and FAQ with an animated slat wipe after an opening intro that assembles a glass box logo. Resembles a crypto product landing page.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js','hold')</script>
+<link rel="stylesheet" href="/src/brand.css">
+<style>
+:root{color-scheme:dark;
+--ink:#f4f2ff;--mute:#b0aadd;--dim:#928cc6;
+--bg:#0d0628;--deep:#070318;--brand:#4011c0;
+--vio:#8a2be2;--blue:#4c5bff;--lav:#cbbfff;--peri:#8f9bff;
+--lite:#efecff;--lite-ink:#15123a;--lite-mute:#4b467f;
+--line:rgba(203,191,255,.14);
+--long:#5eead4;--short:#ff7aa8;
+--ease:cubic-bezier(.76,0,.24,1);--out:cubic-bezier(.16,1,.3,1);
+--f:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--m:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px;scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased}
+html.js:not(.rdy) body{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+img,svg{max-width:100%}
+h1,h2,h3{margin:0;font-weight:500;letter-spacing:-.04em;line-height:1.05}
+p{margin:0}
+:focus-visible{outline:2px solid var(--lav);outline-offset:3px}
+[hidden]{display:none!important}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.wrap{max-width:1240px;margin:0 auto;position:relative;z-index:2}
+.band{position:relative;overflow:hidden;padding-block:clamp(72px,10vw,140px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.dark{background:radial-gradient(50% 40% at 12% 0%,rgba(76,91,255,.2),transparent 70%),radial-gradient(45% 45% at 92% 100%,rgba(138,43,226,.22),transparent 70%),var(--bg)}
+.lite{background:radial-gradient(40% 50% at 100% 0%,rgba(143,155,255,.28),transparent 70%),var(--lite);color:var(--lite-ink)}
+.white{background:radial-gradient(40% 50% at 0% 100%,rgba(138,43,226,.1),transparent 70%),#faf9ff;color:var(--lite-ink)}
+.vio{color:#fff;background:radial-gradient(70% 60% at 88% 8%,#a04cf5 0%,transparent 70%),radial-gradient(60% 70% at 4% 96%,#2f5bff 0%,transparent 65%),linear-gradient(160deg,#350fae,#4a14cc 55%,#2f12a8)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;border:1px solid transparent;transition:transform .35s var(--out),background .3s,box-shadow .35s;white-space:nowrap}
+.btn .ar{width:16px;height:16px;transition:transform .35s var(--out)}
+.btn:hover .ar{transform:translateX(3px)}
+.btn.w{background:#fff;color:#1d1652}
+.btn.w:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(255,255,255,.55)}
+.btn.g{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.38);color:#fff}
+.btn.g:hover{background:rgba(255,255,255,.16)}
+
+/* glass */
+.gl{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 30px 60px -30px rgba(5,3,30,.85);border-radius:26px}
+.bf{-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+.dk{background:linear-gradient(160deg,#211b5c,#100d31);color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 30px 60px -30px rgba(40,20,120,.7)}
+
+/* nav */
+.nav{position:fixed;z-index:50;top:12px;left:50%;transform:translateX(-50%);width:min(1240px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:7px 7px 7px 16px;border-radius:999px;background:rgba(22,16,66,.55);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 40px -20px rgba(0,0,0,.6);transition:opacity .9s var(--out) .25s,transform .9s var(--out) .25s}
+html.js:not(.rdy) .nav{opacity:0;transform:translate(-50%,-24px)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.03em;min-height:40px}
+.brand svg{width:28px;height:28px}
+.brand em{font-style:normal;color:var(--mute);font-weight:500}
+.menu{position:relative;margin-left:auto;display:flex;gap:2px;padding:4px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.menu a{position:relative;z-index:1;padding:9px 15px;border-radius:999px;font-size:14px;color:var(--mute);transition:color .3s}
+.menu a:hover,.menu a.on{color:#fff}
+.pill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:linear-gradient(135deg,rgba(124,140,255,.38),rgba(138,43,226,.4));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);transition:transform .6s var(--out),width .6s var(--out),opacity .3s}
+.pill::after{content:"";position:absolute;left:50%;bottom:-10px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--lav);box-shadow:0 0 10px 2px rgba(203,191,255,.7)}
+.ico{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);transition:background .3s}
+.ico:hover{background:rgba(255,255,255,.12)}
+.burger{display:none;margin-left:auto}
+.burger i{display:block;width:16px;height:1.6px;background:#fff;border-radius:2px;transition:transform .4s var(--out)}
+.burger i+i{margin-top:5px}
+.burger.x i:first-child{transform:translateY(3.3px) rotate(45deg)}
+.burger.x i:last-child{transform:translateY(-3.3px) rotate(-45deg)}
+.sheet{position:fixed;z-index:49;top:74px;left:12px;right:12px;padding:10px;display:grid;gap:2px;border-radius:24px;background:rgba(22,16,66,.88);border:1px solid rgba(255,255,255,.13);transform:translateY(-12px) scale(.98);transform-origin:top;opacity:0;pointer-events:none;transition:opacity .35s var(--out),transform .45s var(--out)}
+.sheet.open{opacity:1;transform:none;pointer-events:auto}
+.sheet a{padding:14px 16px;border-radius:14px;font-size:17px;color:var(--mute)}
+.sheet a.on{background:rgba(255,255,255,.08);color:#fff}
+.navcta{min-height:40px;padding:0 16px;font-size:14px}
+.nav>.navcta{margin-left:4px;min-height:44px}.nav{gap:6px}
+@media(max-width:1120px){.menu a{padding:9px 11px}}
+@media(max-width:980px){.menu{display:none}.burger{display:grid;place-items:center;margin-left:0}.nav>.coin9{margin-left:auto}}
+@media(max-width:560px){.nav{padding-left:12px;gap:2px}.nav .soc{width:40px}.nav .brand span,.nav>.navcta{display:none}.nav .brand{min-width:44px;min-height:44px}.coin9{padding:0 12px}}
+@media(max-width:900px){.ph-c{display:none}}
+
+/* views + entrance */
+.view{display:none}
+.view.cur{display:block}
+.view.in .r{animation:rise 1s var(--out) both;animation-delay:calc(var(--i,0)*75ms + 120ms)}
+@keyframes rise{from{opacity:0;transform:translateY(34px)}}
+.view.in .ln>span{animation:lineUp 1.15s var(--out) both;animation-delay:calc(var(--d)*120ms + 60ms)}
+@keyframes lineUp{from{transform:translateY(108%)}}
+
+/* type */
+h2.big{font-size:clamp(36px,5.2vw,68px);letter-spacing:-.045em;line-height:1.02}
+h1.pt{font-size:clamp(46px,7.4vw,100px);letter-spacing:-.055em;line-height:.98}
+.lead{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:46ch;margin-top:24px}
+.split{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(24px,5vw,90px);align-items:end}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
+.side p{color:var(--mute);font-size:17px;max-width:42ch}
+.lite .side p,.white .side p,.lite .lead{color:var(--lite-mute)}
+.lnk{display:flex;align-items:center;gap:8px;margin-top:20px;padding-bottom:12px;border-bottom:1px solid currentColor;font-weight:600;font-size:15px;max-width:420px;min-height:44px}
+.lnk .ar{width:15px;height:15px;transition:transform .35s var(--out)}
+.lnk:hover .ar{transform:translateX(4px)}
+.note{font-size:13px;color:var(--dim);margin-top:14px}
+.lite .note,.white .note{color:var(--lite-mute)}
+@media(max-width:900px){.split,.split2{grid-template-columns:1fr}}
+
+/* hero */
+.hero{min-height:100svh;display:grid;place-items:center;text-align:center;padding-top:130px;padding-bottom:150px}
+.hero{background:#0d0628;overflow:hidden}
+.hero .wrap{z-index:3}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(48% 40% at 50% 46%,rgba(13,6,40,.72),rgba(13,6,40,.38) 60%,transparent 100%)}
+.hname{display:inline-flex;align-items:center;font-family:var(--m);font-size:clamp(20px,2.3vw,34px);letter-spacing:.01em;color:#ece6ff;margin-bottom:clamp(14px,1.6vw,24px)}
+.htitle{font-size:clamp(52px,7.5vw,132px);letter-spacing:-.045em;line-height:1;font-weight:500;color:#fff;white-space:nowrap}
+.htitle .ln{display:inline-block;vertical-align:top;margin-bottom:0;padding:0 .02em .14em}
+.htitle .ln+.ln{margin-left:.2em}
+@media(max-width:720px){.htitle{font-size:clamp(46px,16vw,104px);line-height:.96}.htitle .ln{display:block;padding-bottom:.08em}.htitle .ln+.ln{margin-left:0}}
+.ln{display:block;overflow:hidden;padding:0 .04em .2em;margin-bottom:-.13em}
+.ln>span{display:inline-block}
+.hsub{font-size:clamp(16px,1.4vw,19px);color:rgba(255,255,255,.86);margin:clamp(18px,1.8vw,26px) auto 0;max-width:62ch;text-wrap:balance}
+.pons{display:inline-grid;justify-items:center;gap:12px;margin-top:clamp(20px,2.4vw,34px);padding:14px 22px 18px;border-radius:26px;background:linear-gradient(160deg,rgba(150,120,255,.2),rgba(20,8,70,.5));border:1px solid rgba(203,185,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 0 0 6px rgba(140,100,255,.08),0 26px 70px -24px rgba(120,70,255,.9);transition:transform .5s var(--out),border-color .3s,box-shadow .5s}
+.pons:hover{transform:translateY(-3px);border-color:rgba(230,220,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 0 0 8px rgba(140,100,255,.14),0 30px 90px -20px rgba(140,90,255,1)}
+.pons-by{font-family:var(--m);font-size:clamp(14px,1.3vw,18px);color:#ddd2ff}
+.sign{--sp:clamp(5px,.62vw,10px);position:relative;display:block;width:calc(var(--cols)*var(--sp));height:calc(9*var(--sp))}
+.sign canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.sign .led-p{--pitch:var(--sp)}
+.sign-g{filter:blur(7px);opacity:.75}
+.hcta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:clamp(20px,2vw,30px)}
+.strip{background:rgba(13,6,40,.72);position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;align-items:center;gap:28px;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.2)}
+.strip>span{font-size:14px;color:rgba(255,255,255,.75);flex:none}
+.mq{overflow:hidden;flex:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;gap:46px;width:max-content;animation:mq 36s linear infinite}
+.track span{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600;white-space:nowrap}
+.track span::before{content:"";width:9px;height:9px;border-radius:2px;background:rgba(255,255,255,.7);transform:rotate(45deg)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* glass cubes */
+.scene{position:absolute;z-index:1;pointer-events:none}
+.par{transform:translate3d(calc(var(--mx,0)*var(--d,10)*1px),calc(var(--my,0)*var(--d,10)*1px),0);transition:transform 1s var(--out)}
+.flt{perspective:900px;animation:bob var(--bt,7s) ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-14px)}to{transform:translateY(14px)}}
+.cube{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:spin var(--st,26s) linear infinite var(--dir,normal)}
+@keyframes spin{from{transform:rotateX(-22deg) rotateY(0) rotateZ(8deg)}to{transform:rotateX(-22deg) rotateY(360deg) rotateZ(8deg)}}
+.cube i{position:absolute;inset:0;border-radius:3%;background:var(--led-off) 0 0/calc(var(--s)/14) calc(var(--s)/14),linear-gradient(150deg,var(--c1),var(--c2));border:2px solid #f6f0ff;--c1:#7d86ff;--c2:#3a22e6}
+.cube i:nth-child(2n){--c1:#c077ff;--c2:#6a1fe0}
+.cube i:nth-child(n+5){--c1:#f1eafe;--c2:#bda4fa}
+.cube i:nth-child(1){transform:translateZ(calc(var(--s)/2))}
+.cube i:nth-child(2){transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.c1{--s:clamp(100px,11vw,200px);right:4%;bottom:15%}
+.c2{--s:clamp(64px,8vw,120px);left:8%;top:21%}
+.c3{--s:46px;right:22%;top:17%}
+.c4{--s:58px;left:10%;bottom:14%}
+@media(max-width:700px){.c3,.c4{display:none}.c1{--s:clamp(72px,22vw,100px);right:-8%;top:9%;bottom:auto}.c2{left:-7%;top:auto;bottom:13%}}
+.stage{position:relative;display:grid;place-items:center;min-height:clamp(260px,34vw,420px)}
+.stage .scene{position:relative;--s:clamp(140px,18vw,230px);width:var(--s);height:var(--s)}
+
+/* film */
+.film{min-height:86svh;display:grid;place-items:center;text-align:center;background:radial-gradient(45% 50% at 50% 100%,rgba(138,43,226,.5),transparent 72%),radial-gradient(30% 30% at 50% 40%,rgba(76,91,255,.18),transparent 70%),#0a0822}
+.film .scene{position:relative;margin:0 auto 92px;--s:clamp(120px,16vw,200px);width:var(--s);height:var(--s)}
+.film h2{font-size:clamp(34px,5vw,64px);letter-spacing:-.045em}
+.film p{color:var(--mute);margin-top:16px;font-size:17px}
+
+/* example flow */
+.flow3{display:grid;grid-template-columns:1fr 64px 1fr 64px 1fr;align-items:center;margin-top:60px}
+.flow3 .dk{padding:20px 22px;min-height:168px;display:flex;flex-direction:column;gap:12px}
+.flow3 small{font-size:13px;color:var(--mute)}
+.flow3 p{font-size:15px;line-height:1.5}
+.chip{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;margin-top:auto;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.08);font-size:13px;color:#e4defd}
+.chip svg{width:14px;height:14px}
+.chip.on{background:linear-gradient(135deg,rgba(76,91,255,.4),rgba(138,43,226,.45))}
+.wire{position:relative;height:1px;background:linear-gradient(90deg,rgba(86,81,140,.15),rgba(86,81,140,.6),rgba(86,81,140,.15))}
+.wire i{position:absolute;top:-3px;left:0;width:7px;height:7px;border-radius:50%;background:var(--vio);box-shadow:0 0 10px var(--vio);animation:travel 2.2s var(--ease) infinite}
+@keyframes travel{to{left:calc(100% - 7px)}}
+@media(max-width:900px){.flow3{grid-template-columns:1fr;gap:12px}.wire{display:none}}
+
+/* cards */
+.card{padding:12px 12px 24px;display:flex;flex-direction:column;transition:transform .6s var(--out),border-color .4s}
+.card:hover{transform:translateY(-5px);border-color:rgba(203,191,255,.32)}
+.vis{flex:1;min-height:170px;border-radius:18px;background:radial-gradient(60% 70% at 50% 50%,rgba(138,43,226,.16),transparent 75%),rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);display:grid;place-items:center;position:relative;overflow:hidden;margin-bottom:22px;padding:18px}
+.card h3{font-size:23px;padding:0 10px;letter-spacing:-.03em}
+.card p{color:var(--mute);font-size:15px;padding:0 10px;margin-top:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:60px}
+.grid3 .card .vis{min-height:210px}
+@media(max-width:860px){.grid3{grid-template-columns:1fr}}
+
+/* agents */
+.nodes{display:grid;grid-template-columns:1fr auto 1.3fr auto 1fr;align-items:center;gap:16px;margin-top:70px;text-align:center}
+.node .disc{width:124px;height:124px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#fff,#e7e2ff);border:1px solid #ddd6ff;box-shadow:0 24px 44px -22px rgba(80,50,200,.45)}
+.node .disc svg{width:56px;height:56px}
+.node.mid .disc{width:clamp(150px,17vw,200px);height:clamp(150px,17vw,200px);border:0;background:radial-gradient(circle at 34% 28%,#a3adff,#6a2be2 72%);box-shadow:0 0 0 18px rgba(138,43,226,.08),0 0 0 38px rgba(138,43,226,.05),0 30px 60px -20px rgba(106,43,226,.7);animation:pulse 3.2s ease-in-out infinite}
+.node.mid .disc svg{width:46%;height:46%}
+@keyframes pulse{50%{box-shadow:0 0 0 26px rgba(138,43,226,.1),0 0 0 52px rgba(138,43,226,.04),0 30px 60px -20px rgba(106,43,226,.7)}}
+.node b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em}
+.node small{font-size:14px;color:var(--lite-mute)}
+.arr{position:relative;width:clamp(40px,9vw,130px);height:1.5px;background:var(--lite-ink)}
+.arr::after{content:"";position:absolute;right:-1px;top:-4.5px;border:5px solid transparent;border-left:8px solid var(--lite-ink);border-right:0}
+.arr i{position:absolute;top:-3.5px;left:0;width:8px;height:8px;border-radius:50%;background:var(--vio);animation:travel 2.2s var(--ease) infinite}
+@media(max-width:760px){.nodes{grid-template-columns:1fr;gap:26px}.arr{width:1.5px;height:44px;margin:0 auto}.arr::after{right:-4.5px;top:auto;bottom:-1px;border:5px solid transparent;border-top:8px solid var(--lite-ink);border-bottom:0}.arr i{left:-3.2px;animation-name:travelY}}
+@keyframes travelY{from{top:0}to{top:calc(100% - 8px)}}
+
+/* steps visuals */
+.idc{width:150px;padding:16px;border-radius:16px;background:linear-gradient(160deg,#fff,#e9e4ff);display:grid;grid-template-columns:34px 1fr;gap:6px 10px;align-items:center;box-shadow:0 24px 40px -20px rgba(0,0,0,.6);transform:rotate(-6deg)}
+.idc .av{grid-row:span 2;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a3adff,#6a2be2)}
+.idc b{height:7px;border-radius:4px;background:#1d1652}
+.idc b.s{width:60%;background:#b9b2e6}
+.idc .bar{grid-column:1/-1;height:20px;margin-top:8px;border-radius:7px;background:linear-gradient(135deg,var(--blue),var(--vio))}
+.tiles{display:grid;grid-template-columns:repeat(3,40px);gap:8px}
+.tiles i{height:40px;border-radius:10px;background:rgba(255,255,255,.07);animation:pk 4.8s ease-in-out infinite;animation-delay:calc(var(--k)*.8s)}
+@keyframes pk{0%,60%,100%{background:rgba(255,255,255,.07)}15%,40%{background:#fff}}
+.tiles i:nth-child(6){background:var(--vio)!important;animation:none}
+.bigmark{width:110px;height:110px;animation:bob 3.5s ease-in-out infinite alternate}
+.steps .card{padding:28px}
+.steps .when{display:inline-flex;align-self:flex-start;padding:6px 12px;border-radius:999px;background:rgba(138,43,226,.22);color:var(--lav);font-size:13px;font-weight:600;margin-bottom:26px}
+.steps h3{padding:0;font-size:24px}
+.steps p{padding:0;margin-top:10px}
+
+/* loop */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:60px}
+.two .dk{padding:clamp(24px,3vw,40px);min-height:240px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.two h3{font-size:clamp(26px,3vw,36px)}
+.two p{color:var(--mute);max-width:40ch}
+.two .sym{position:absolute;right:-30px;bottom:-30px;width:170px;height:170px;opacity:.3}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.dnodes{padding:clamp(22px,3vw,36px);max-width:520px;width:100%;justify-self:end;position:relative;z-index:2;display:grid;gap:10px}
+.dnodes .row{display:flex;align-items:center;gap:16px;padding:14px;border-radius:18px;background:rgba(255,255,255,.04)}
+.dnodes .row svg{width:48px;height:48px;flex:none}
+.dnodes .row b{display:block;font-size:17px}
+.dnodes .row small{font-size:14px;color:var(--mute)}
+.dnodes .row.mid{background:linear-gradient(135deg,rgba(76,91,255,.3),rgba(138,43,226,.32));border:1px solid rgba(255,255,255,.16)}
+.dnodes .dn{width:2px;height:22px;margin-left:37px;border-radius:2px;background:linear-gradient(var(--peri),var(--vio))}
+
+/* privacy */
+.tw{overflow-x:auto;margin-top:56px}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl th{font-weight:600;text-align:left;padding:16px 14px;font-size:15px;color:var(--lite-mute);border-bottom:1px solid rgba(21,18,58,.15)}
+.tbl th.us{color:var(--vio)}
+.tbl td{padding:20px 14px;border-bottom:1px solid rgba(21,18,58,.1)}
+.tbl td:first-child{font-weight:600;font-size:clamp(17px,1.6vw,20px)}
+.yes,.no,.tbl .mid{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.yes{color:#2a1fb0}.no{color:#625d95}.tbl .mid{color:#5b4fc4}
+.yes svg,.no svg,.tbl .mid svg{width:22px;height:22px;flex:none}
+@media(max-width:560px){.tbl{font-size:14px}.tbl td,.tbl th{padding:14px 6px}.tbl td:first-child{font-size:15px}.yes svg,.no svg,.tbl .mid svg{display:none}}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:60px}
+.four .card{padding:28px}
+.four .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:40px;background:linear-gradient(135deg,rgba(76,91,255,.4),rgba(138,43,226,.4));border:1px solid rgba(255,255,255,.18)}
+.four .ic svg{width:24px;height:24px}
+.four h3{padding:0;font-size:21px}
+.four p{padding:0;margin-top:10px}
+@media(max-width:1000px){.four{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.four{grid-template-columns:1fr}}
+
+/* end */
+.end{min-height:80svh;display:grid;place-items:center;text-align:center}
+.end h2{font-size:clamp(46px,8.6vw,120px);letter-spacing:-.055em;line-height:.98}
+
+/* footer */
+footer{position:relative;overflow:hidden;background:var(--deep);padding:76px max(5vw,16px) 28px}
+.fgrid{display:grid;grid-template-columns:2fr repeat(2,minmax(0,1fr));gap:32px;max-width:1240px;margin:0 auto}
+.fgrid h4{font-size:14px;color:var(--dim);font-weight:500;margin:0 0 12px}
+.fgrid a{display:flex;align-items:center;min-height:44px;color:var(--mute);font-size:15px;transition:color .3s}
+.fgrid a:hover{color:#fff}
+.fb p{color:var(--mute);margin:14px 0 0;max-width:32ch}
+.giant{font-size:clamp(110px,27vw,400px);font-weight:600;letter-spacing:-.075em;line-height:.8;margin:70px auto 0;text-align:center;background:linear-gradient(180deg,rgba(203,191,255,.2),rgba(203,191,255,0) 85%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
+.fbot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto;border-top:1px solid var(--line);padding-top:22px;font-size:14px;color:var(--dim)}
+.fbot button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff;font-size:14px}
+.fbot button svg{width:14px;height:14px;transform:rotate(-90deg)}
+@media(min-width:761px){.fbot{padding-right:clamp(0px,1540px - 100vw,140px)}}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr 1fr}.fb{grid-column:1/-1}footer{padding-bottom:104px}}
+
+/* page heros */
+.phero{padding-top:clamp(140px,17vw,200px);background:radial-gradient(55% 70% at 92% 0%,rgba(138,43,226,.55),transparent 70%),radial-gradient(45% 60% at 0% 100%,rgba(76,91,255,.38),transparent 70%),var(--bg)}
+.ph-c{--s:clamp(56px,6vw,92px);right:3%;top:16%;opacity:.8}
+
+/* faq */
+.faqg{display:grid;grid-template-columns:260px 1fr;gap:clamp(24px,5vw,80px);margin-top:56px;align-items:start}
+.cats{position:sticky;top:110px}
+.seg{position:relative;display:flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.seg button{position:relative;z-index:1;flex:1;min-height:44px;padding:0 16px;border:0;background:none;border-radius:999px;color:var(--mute);font-weight:600;font-size:14px;transition:color .35s;white-space:nowrap}
+.seg button.on{color:#1d1652}
+.knob{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:999px;background:#fff;box-shadow:0 6px 18px -6px rgba(255,255,255,.45);transition:transform .5s var(--out),width .5s var(--out)}
+.cats .seg{flex-direction:column;border-radius:22px;padding:6px}
+.cats .seg button{text-align:left;min-height:46px;border-radius:16px;padding:0 18px}
+.cats .knob{border-radius:16px;left:6px;right:6px;width:auto;top:0;bottom:auto;height:46px}
+@media(max-width:860px){.faqg{grid-template-columns:1fr}.cats{position:static}.cats .seg{flex-direction:row;overflow-x:auto;border-radius:999px;padding:4px}.cats .seg button{text-align:center;border-radius:999px;flex:none;min-height:44px}.cats .knob{left:0;right:auto;top:4px;height:auto;bottom:4px;border-radius:999px;width:0}}
+.qg{margin-bottom:34px}
+.qg.hide{display:none}
+.qg.show{animation:rise .6s var(--out) both}
+.qg h3{font-size:15px;font-weight:600;color:var(--mute);letter-spacing:0;margin-bottom:8px}
+.qa{border-bottom:1px solid var(--line)}
+.qa button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:18px 0;border:0;background:none;text-align:left;font-size:clamp(17px,1.6vw,20px);font-weight:500;letter-spacing:-.015em}
+.qa .pm{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;transition:transform .5s var(--out),background .3s}
+.qa .pm svg{width:14px;height:14px}
+.qa.open .pm{transform:rotate(45deg);background:linear-gradient(135deg,var(--blue),var(--vio));border-color:transparent}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--out)}
+.qa.open .ans{grid-template-rows:1fr}
+.ans>div{overflow:hidden}
+.ans p{color:var(--mute);padding:0 50px 22px 0;max-width:64ch}
+.ans a{color:var(--lav);text-decoration:underline;text-underline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true">
+  <defs>
+    <linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1eafe"/><stop offset="1" stop-color="#cdb9fc"/></linearGradient>
+    <linearGradient id="gL" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#8f97fd"/><stop offset=".5" stop-color="#6d67fd"/><stop offset="1" stop-color="#4a2ffb"/></linearGradient>
+    <linearGradient id="gR" x1=".7" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#b872fc"/><stop offset=".5" stop-color="#9751f8"/><stop offset="1" stop-color="#7428f4"/></linearGradient>
+    <symbol id="lg" viewBox="0 0 32 32">
+      <path d="M16 1.03 29.06 8.66 16 16.08 2.96 8.66Z" fill="url(#gT)"/>
+      <path d="M2.96 8.66 16 16.08V30.97L2.96 23.43Z" fill="url(#gL)"/>
+      <path d="M29.06 8.66 16 16.08V30.97L29.06 23.43Z" fill="url(#gR)"/>
+      <path d="M16 1.03 29.06 8.66V23.43L16 30.97 2.96 23.43V8.66ZM2.96 8.66 16 16.08 29.06 8.66M16 16.08V30.97" fill="none" stroke="#f8f2fe" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="arr" viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e6e1ff"/><path d="m7 12.4 3.2 3.1L17 8.7" fill="none" stroke="#2a1fb0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="nope" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="none" stroke="#c9c5e6" stroke-width="1.5"/><path d="m8.5 8.5 7 7m0-7-7 7" stroke="#8a85b5" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="padlock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="2" fill="currentColor"/></symbol>
+    <symbol id="coins" viewBox="0 0 64 64">
+      <path d="M12 42v6c0 3.9 9 7 20 7s20-3.1 20-7v-6" fill="#5a3fd6"/><ellipse cx="32" cy="42" rx="20" ry="7" fill="#9d8bff"/>
+      <path d="M12 32v6c0 3.9 9 7 20 7s20-3.1 20-7v-6" fill="#6447e0"/><ellipse cx="32" cy="32" rx="20" ry="7" fill="#b3a5ff"/>
+      <path d="M12 22v6c0 3.9 9 7 20 7s20-3.1 20-7v-6" fill="#6f52ea"/><ellipse cx="32" cy="22" rx="20" ry="7" fill="#d6ceff"/>
+    </symbol>
+    <symbol id="bot" viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="34" rx="9" fill="#1d1652"/><path d="m20 27 6 4-6 4" fill="none" stroke="#cbbfff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 37h12" stroke="#8a2be2" stroke-width="3" stroke-linecap="round"/><rect x="24" y="50" width="16" height="4" rx="2" fill="#1d1652"/></symbol>
+    <symbol id="plus" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav bf" id="nav">
+  <a class="brand" href="#home" aria-label="9box.run home"><svg><use href="#lg"/></svg><span>9box<em>.run</em></span></a>
+  <nav class="menu" id="menu" aria-label="Main">
+    <span class="pill" id="pill"></span>
+    <a href="#home" data-k="home">Home</a>
+    <a href="#loop" data-k="loop">Loop</a>
+    <a href="#privacy" data-k="privacy">Privacy</a>
+    <a href="#how" data-k="how">How it works</a>
+    <a href="#faq" data-k="faq">FAQ</a>
+    <a href="/docs">Docs</a>
+  </nav>
+  <a class="coin9" data-link="coin"><i></i>$9BOX</a>
+  <a class="soc" data-link="x" aria-label="9box.run on X" title="X"><svg viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.9Zm-1.1 16.2h1.7L7.4 4.7H5.6Z" fill="currentColor"/></svg></a>
+  <a class="soc" data-link="github" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8a10.4 10.4 0 0 0-3.3 20.3c.5.1.7-.2.7-.5v-1.9c-2.9.6-3.5-1.3-3.5-1.3-.5-1.2-1.2-1.5-1.2-1.5-.9-.7.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 1.9v2.9c0 .3.2.6.7.5A10.4 10.4 0 0 0 12 1.8Z"/></svg></a>
+  <button class="soc snd" type="button" data-sound aria-pressed="true" aria-label="Sound" title="Sound is on"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor"/><path class="s-on" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="s-off" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <a class="btn w navcta" href="/app">Open app</a>
+  <button class="ico burger" id="burger" aria-label="Open menu" aria-expanded="false"><span><i></i><i></i></span></button>
+</header>
+<nav class="sheet bf" id="sheet" aria-label="Mobile">
+  <a href="#home" data-k="home">Home</a>
+  <a href="#loop" data-k="loop">Loop</a>
+  <a href="#privacy" data-k="privacy">Privacy</a>
+  <a href="#how" data-k="how">How it works</a>
+  <a href="#faq" data-k="faq">FAQ</a>
+  <a href="/docs">Docs</a>
+</nav>
+
+<main>
+<!-- ============ HOME ============ -->
+<div class="view cur" id="v-home">
+  <section class="band hero" id="hero" data-led>
+    <div class="wrap">
+      <p class="hname r" style="--i:0">9box.run<i class="curs"></i></p>
+      <h1 class="htitle"><span class="ln"><span style="--d:0">inference,</span></span><span class="ln"><span style="--d:1">boxed.</span></span></h1>
+      <a class="pons r" style="--i:2" href="https://docs.ponsfamily.com" target="_blank" rel="noopener" aria-label="Powered by the Pons API. Opens the Pons docs.">
+        <span class="pons-by">Powered by</span>
+        <span class="sign" data-sign="PONS API"></span>
+      </a>
+      <p class="hsub r" style="--i:3">Agent coins launch through the Pons API. The terminal reads coin prices, trades and fees straight from the Pons contracts.</p>
+      <div class="hcta r" style="--i:4">
+        <a class="btn w" href="/app">Open the app <svg class="ar"><use href="#arr"/></svg></a>
+        <a class="btn g" href="#how">How it works</a>
+      </div>
+      <div class="ca9 r" style="--i:5" data-ca hidden></div>
+    </div>
+    <div class="strip"><span>Stack</span><div class="mq"><div class="track" id="track"><span>Robinhood Chain</span><span>Claude Haiku 5.5</span><span>Pons</span><span>Sign in with Ethereum</span><span>Paid in ETH</span></div></div></div>
+  </section>
+
+  <section class="band film">
+    <div class="wrap">
+      <div class="scene r" data-cube="30,0,6"></div>
+      <h2 class="r">pay per reply, in ETH.</h2>
+      <p class="r">No subscription. Add ETH on Robinhood Chain and each reply is charged for the tokens it used.</p>
+    </div>
+  </section>
+
+  <section class="band lite">
+    <div class="wrap">
+      <div class="split">
+        <h2 class="big r">your chats stay in your tab.</h2>
+        <div class="side r"><p>9box.run passes each message to Anthropic's API and keeps no copy. There is no chat history on our side, and a chat ends when you close the tab.</p><a class="lnk" href="#privacy">Who sees what <svg class="ar"><use href="#arr"/></svg></a></div>
+      </div>
+      <div class="flow3">
+        <div class="dk r"><small>In your browser</small><p>What does a token approval do, in two sentences?</p><span class="chip"><svg><use href="#eye"/></svg>Your message</span></div>
+        <div class="wire" aria-hidden="true"><i></i></div>
+        <div class="dk r"><small>Through 9box.run to Anthropic</small><p>Claude Haiku 5.5 writes the reply. 9box.run charges your credits for its tokens and never saves the text.</p><span class="chip on"><svg><use href="#padlock"/></svg>Not stored</span></div>
+        <div class="wire" aria-hidden="true"><i style="animation-delay:1.1s"></i></div>
+        <div class="dk r"><small>Back in your browser</small><p>It lets a contract move up to a set amount of one of your tokens. Revoke approvals you no longer use, since the contract can spend that amount until you do.</p><span class="chip"><svg><use href="#eye"/></svg>Claude's reply</span></div>
+      </div>
+      <p class="note">Example prompt and answer.</p>
+    </div>
+  </section>
+
+  <section class="band white">
+    <div class="wrap">
+      <div class="split">
+        <h2 class="big r">agents that pay their own way.</h2>
+        <div class="side r"><p>Launch an agent with its own coin on Pons. The coin's trading fees pay for the agent's replies, so anyone can talk to it.</p><a class="lnk" href="#loop">How Loop works <svg class="ar"><use href="#arr"/></svg></a></div>
+      </div>
+      <div class="nodes">
+        <div class="node r"><div class="disc"><svg><use href="#coins"/></svg></div><b>Its coin trades</b><small>On Pons, paired with ETH</small></div>
+        <div class="arr" aria-hidden="true"><i></i></div>
+        <div class="node mid r"><div class="disc"><svg><use href="#lg"/></svg></div><b>Loop</b><small>Fees become its credits</small></div>
+        <div class="arr" aria-hidden="true"><i style="animation-delay:1.1s"></i></div>
+        <div class="node r"><div class="disc"><svg><use href="#bot"/></svg></div><b>Your agent</b><small>Answers anyone</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dark" id="how">
+    <div class="wrap">
+      <h2 class="big r">three steps to your first reply.</h2>
+      <div class="grid3">
+        <article class="card gl r"><div class="vis"><div class="idc"><i class="av"></i><b></b><b class="s"></b><i class="bar"></i></div></div><h3>Sign in</h3><p>Sign a message with your wallet. No email, no password, and we never touch your keys.</p></article>
+        <article class="card gl r"><div class="vis"><div class="tiles"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i></i></div></div><h3>Add credits</h3><p>Send ETH on Robinhood Chain from your wallet. It is checked on chain and credited at the ETH price of that moment.</p></article>
+        <article class="card gl r"><div class="vis"><svg class="bigmark"><use href="#lg"/></svg></div><h3>Chat</h3><p>Ask Claude Haiku 5.5 anything, or talk to an agent from Loop. Every reply shows what it cost.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band vio end" data-led>
+    <div class="wrap">
+      <h2 class="r">ask anything.<br>pay per reply.</h2>
+      <div class="hcta r"><a class="btn w" href="/app">Open the app <svg class="ar"><use href="#arr"/></svg></a></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ LOOP ============ -->
+<div class="view" id="v-loop">
+  <section class="band phero">
+    <div class="scene ph-c" data-cube="26,-16,6" style="left:49%;right:auto;top:auto;bottom:8%"></div>
+    <div class="wrap split2">
+      <div>
+        <h1 class="pt"><span class="ln"><span style="--d:0">meet</span></span><span class="ln"><span style="--d:1">loop.</span></span></h1>
+        <p class="lead r">AI agents with their own coin. Pons launches the coin on Robinhood Chain and pays the gas, and the creator's share of its trading fees pays for the agent's replies.</p>
+      </div>
+      <div class="dnodes gl bf r">
+        <div class="row"><svg><use href="#coins"/></svg><div><b>Its coin</b><small>Launched on Pons, paired with ETH</small></div></div>
+        <span class="dn" aria-hidden="true"></span>
+        <div class="row mid"><svg><use href="#lg"/></svg><div><b>Creator fees</b><small>Credited to the agent when Pons sweeps them</small></div></div>
+        <span class="dn" aria-hidden="true"></span>
+        <div class="row"><svg><use href="#bot"/></svg><div><b>The agent</b><small>Answers anyone while its credits last</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dark steps">
+    <div class="wrap">
+      <h2 class="big r">launch in three moves.</h2>
+      <div class="grid3">
+        <article class="card gl r"><span class="when">First</span><h3>Write the agent</h3><p>Give it a name, a symbol, a logo and instructions that say who it is and how it answers. Everyone can read them.</p></article>
+        <article class="card gl r"><span class="when">Then</span><h3>Launch the coin</h3><p>9box.run sends the coin to Pons, which checks the logo, launches it and pays the gas. The app shows when it is live.</p></article>
+        <article class="card gl r"><span class="when">Finally</span><h3>Let it talk</h3><p>Share its link. Anyone signed in can chat with it, and its coin's fees pay for the replies.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band lite">
+    <div class="wrap">
+      <h2 class="big r">who pays for each reply.</h2>
+      <div class="two">
+        <article class="dk r"><svg class="sym"><use href="#coins"/></svg><h3>The coin's fees first</h3><p>A reply is paid from the fees the agent's coin has earned, for as long as they last.</p></article>
+        <article class="dk r"><svg class="sym"><use href="#lg"/></svg><h3>Then the person chatting</h3><p>When the agent's fees run out, replies come from the credits of whoever is chatting.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band vio end" data-led>
+    <div class="wrap"><h2 class="r">give your agent<br>a loop.</h2><div class="hcta r"><a class="btn w" href="/app#loop">Launch an agent <svg class="ar"><use href="#arr"/></svg></a></div></div>
+  </section>
+</div>
+
+<!-- ============ PRIVACY ============ -->
+<div class="view" id="v-privacy">
+  <section class="band phero">
+    <div class="scene ph-c" data-cube="20,18,6" style="--s:clamp(90px,11vw,160px);right:auto;left:40%;top:auto;bottom:6%"></div>
+    <div class="wrap split2">
+      <div>
+        <h1 class="pt"><span class="ln"><span style="--d:0">no chat</span></span><span class="ln"><span style="--d:1">history.</span></span><span class="ln"><span style="--d:2">by design.</span></span></h1>
+        <p class="lead r">9box.run passes each message to Anthropic's API and keeps no copy. A chat lives in your browser tab and ends when you close it.</p>
+      </div>
+      <div class="dnodes gl bf r">
+        <div class="row"><svg><use href="#eye"/></svg><div><b>Your browser</b><small>Holds the conversation</small></div></div>
+        <span class="dn" aria-hidden="true"></span>
+        <div class="row mid"><svg><use href="#lg"/></svg><div><b>9box.run</b><small>Checks your credits, passes the message on, keeps no copy</small></div></div>
+        <span class="dn" aria-hidden="true"></span>
+        <div class="row"><svg><use href="#bot"/></svg><div><b>Anthropic</b><small>Claude Haiku 5.5 writes the reply</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band lite">
+    <div class="wrap">
+      <div class="split"><h2 class="big r">who sees what.</h2><div class="side r"><p>Claude runs on Anthropic's API, so Anthropic receives each message to answer it. 9box.run handles a message only while its reply is being written, and saves neither the message nor the reply.</p></div></div>
+      <div class="tw r">
+        <table class="tbl">
+          <thead><tr><th></th><th class="us">You</th><th>9box.run</th><th>Anthropic</th></tr></thead>
+          <tbody>
+            <tr><td>Your messages</td><td><span class="yes"><svg><use href="#ok"/></svg><span>Yours</span></span></td><td><span class="mid"><svg><use href="#padlock"/></svg><span>Passes on, not saved</span></span></td><td><span class="mid"><svg><use href="#bot"/></svg><span>Answers them</span></span></td></tr>
+            <tr><td>Claude's replies</td><td><span class="yes"><svg><use href="#ok"/></svg><span>Yours</span></span></td><td><span class="mid"><svg><use href="#padlock"/></svg><span>Passes on, not saved</span></span></td><td><span class="mid"><svg><use href="#bot"/></svg><span>Writes them</span></span></td></tr>
+            <tr><td>Credits, deposits and daily reply counts</td><td><span class="yes"><svg><use href="#ok"/></svg><span>Sees them</span></span></td><td><span class="mid"><svg><use href="#padlock"/></svg><span>Keeps the records</span></span></td><td><span class="no"><svg><use href="#nope"/></svg><span>Never</span></span></td></tr>
+            <tr><td>Your wallet keys</td><td><span class="yes"><svg><use href="#ok"/></svg><span>Holds them</span></span></td><td><span class="no"><svg><use href="#nope"/></svg><span>Never</span></span></td><td><span class="no"><svg><use href="#nope"/></svg><span>Never</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dark">
+    <div class="wrap">
+      <h2 class="big r">four things that keep it that way.</h2>
+      <div class="four">
+        <article class="card gl r"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><h3>No chat history</h3><p>Messages and replies are never written to our database. A chat lasts as long as your tab.</p></article>
+        <article class="card gl r"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg></span><h3>Wallet sign-in</h3><p>You sign in by signing a message. Your keys never leave your wallet.</p></article>
+        <article class="card gl r"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3>Only what billing needs</h3><p>We keep your wallet address, credits, deposits, the agents you launch, and how many replies you paid for each day and their cost. Nothing about what you asked.</p></article>
+        <article class="card gl r"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><h3>Hashed sessions</h3><p>Your sign-in lives in a cookie scripts can't read, and we store only a hash of it.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band vio end" data-led>
+    <div class="wrap"><h2 class="r">nothing kept.<br>nothing to leak.</h2><div class="hcta r"><a class="btn w" href="#faq">Read the FAQ <svg class="ar"><use href="#arr"/></svg></a></div></div>
+  </section>
+</div>
+
+<!-- ============ FAQ ============ -->
+<div class="view" id="v-faq">
+  <section class="band phero">
+    <div class="wrap">
+      <h1 class="pt"><span class="ln"><span style="--d:0">questions.</span></span></h1>
+      <p class="lead r">Short answers about 9box, Loop and privacy.</p>
+      <div class="faqg">
+        <div class="cats r"><div class="seg" id="segFaq"><span class="knob"></span><button class="on" data-v="all">All</button><button data-v="general">General</button><button data-v="loop">Loop</button><button data-v="privacy">Privacy</button></div></div>
+        <div id="qs">
+          <div class="qg r" data-g="general"><h3>General</h3>
+            <div class="qa open"><button aria-expanded="true">What is 9box?<span class="pm"><svg><use href="#plus"/></svg></span></button><div class="ans"><div><p>A place to chat with Claude Haiku 5.5 and to launch AI agents with their own coin on Pons, paid with ETH on Robinhood Chain.</p></div></div></div>
+            <div class="qa"><button aria-expanded="false">How do I pay?<span class="pm"><svg><use href="#plus"/></svg></span></button><div class="ans"><div><p>Send ETH on Robinhood Chain from the wallet you signed in with. The transfer is checked on chain and turned into credits at the ETH price of that moment. Each reply is then charged for the tokens it used, at the prices listed in the app.</p></div></div></div>
+            <div class="qa"><button aria-expanded="false">Which model answers?<span class="pm"><svg><use href="#plus"/></svg></span></button><div class="ans"><div><p>Claude Haiku 5.5, made by Anthropic.</p></div></div></div>
+          </div>
+          <div class="qg r" data-g="loop"><h3>Loop</h3>
+            <div class="qa"><button aria-expanded="false">What is a Loop agent?<span class="pm"><svg><use href="#plus"/></svg></span></button><div class="ans"><div><p>An agent with a name, a logo, public instructions and its own coin on Pons. Anyone signed in can chat with it.</p></div></div></div>
+            <div class="qa"><button aria-expanded="false">Who gets the coin's fees?<span class="pm"><svg><use href="#plus"/></svg></span></button><div class="ans"><div><p>Pons sends the creator's share of the coin's trading fees to the 9box.run treasury. When Pons sweeps them, 9box.run credits them to the agent at the ETH price. Those credits pay only for that agent's replies and can't be withdrawn.</p></div></div></div>
+            <div class="qa"><button aria-expanded="false">What does a launch cost?<span class="pm"><svg><use href="#plus"/></svg></span></button><div class="ans"><div><p>Nothing. Pons pays the gas. You need a wallet that has added credits once, and each wallet can launch one agent a day.</p></div></div></div>
+          </div>
+          <div class="qg r" data-g="privacy"><h3>Privacy</h3>
+            <div class="qa"><button aria-expanded="false">Does 9box keep my messages?<span class="pm"><svg><use href="#plus"/></svg></span></button><div class="ans"><div><p>No. Our server passes each message to Anthropic's API and writes neither it nor the reply anywhere. The <a href="#privacy">Privacy page</a> shows who sees what.</p></div></div></div>
+            <div class="qa"><button aria-expanded="false">Does Anthropic see them?<span class="pm"><svg><use href="#plus"/></svg></span></button><div class="ans"><div><p>Yes. Claude runs on Anthropic's API, so Anthropic receives each message to answer it, under its API terms.</p></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="fgrid">
+    <div class="fb"><a class="brand" href="#home"><svg><use href="#lg"/></svg><span>9box<em>.run</em></span></a><p>Chat with Claude and launch agents with their own coin, on Robinhood Chain.</p></div>
+    <div><h4>Product</h4><a href="/app">Terminal</a><a href="/app#chat">Ask Claude</a><a href="#loop">Loop</a><a href="#privacy">Privacy</a></div>
+    <div><h4>Learn</h4><a href="/docs">Docs</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a data-link="x">X</a></div>
+  </div>
+  <div class="giant" aria-hidden="true">9box</div>
+  <div class="fbot"><span>© 2026 9Box Hood Labs LLC</span><button id="toTop">Back to top <svg><use href="#arr"/></svg></button></div>
+</footer>
+
+<script type="module" src="/src/site.js"></script>
+<script type="module" src="/src/links.js"></script>
+
+</body>
+</html>
