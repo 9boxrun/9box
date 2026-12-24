@@ -4,7 +4,7 @@ import { h } from "./util.js";
 
 const LINKS = {
   x: "https://x.com/9boxrun",
-  github: "https://github.com/9boxrun",
+  github: "https://github.com/9boxrun/9box",
   coin: BUY || (COIN && `/app#coin=${COIN}`), // until the coin is set the button opens the $9BOX section of the docs
 };
 

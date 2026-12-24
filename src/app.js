@@ -188,7 +188,7 @@ function render() {
   const use = days(me.usage);
   const sum = (k) => use.reduce((a, d) => a + d[k], 0);
   el.acctKpis.replaceChildren(
-    tile("Credits", usd(me.balance, 2), `about ${count(Math.floor(me.balance / 1e6 / (replyUsd() || 1)))} short replies`),
+    tile("Credits", usd(me.balance, 2), !me.balance && me.free ? freeText(me.free, "left") : `about ${count(Math.floor(me.balance / 1e6 / (replyUsd() || 1)))} short replies`),
     tile("Replies, 14 days", count(sum("replies")), usd(sum("micro"))),
     tile("Wallet", short(me.address), "Robinhood Chain"),
   );
@@ -405,7 +405,7 @@ async function send(ev) {
       const meta = document.createElement("span");
       meta.className = "meta";
       const parts = [agent ? agent.name : "Claude Haiku 5.5"];
-      if (end?.cost != null) parts.push(`${usd(end.cost)}${end.payer === "agent" ? " from coin fees" : ""}`);
+      if (end?.cost != null) parts.push(`${usd(end.cost)}${end.payer === "agent" ? " from coin fees" : end.payer === "free" ? ", free for you" : ""}`);
       if (end?.stop === "max_tokens") parts.push("cut off at the length limit");
       if (end?.type === "error") parts.push("the reply broke off");
       if (end?.stop === "refusal") parts.push("Claude declined to go on");
@@ -436,6 +436,8 @@ function showChat(target) {
   render();
 }
 
+const freeText = (n, tail) => `${n} free ${n === 1 ? "reply" : "replies"} ${tail}`;
+
 const ASKS = {
   claude: ["Sum up the last 24 hours on Pons", "Which new coins have real trading?", "How do creator fees work?"],
   coin: ["Explain this chart", "How much of the trading is buying?", "What are the risks here?"],
@@ -451,6 +453,8 @@ function drawWho() {
   el.emptyText.textContent = kind === "agent"
     ? "Replies are paid from this agent's coin fees while they last, then from your credits."
     : kind === "coin" ? "Claude reads this coin's price, trades and creator fees from the chain with every question." : "Claude answers with live numbers from Pons, or about anything else. You pay per reply, usually a fraction of a cent.";
+  const free = state.me ? !state.me.balance && state.me.free : state.cfg?.freeReplies;
+  if (free) el.emptyText.textContent += state.me ? ` You have ${freeText(free, "left")}.` : ` A new wallet gets ${freeText(free, "to try it")}.`;
   el.emptyDim.textContent = "Messages go to Anthropic's API and are not stored by 9box.run, so a chat lasts as long as this tab.";
   el.emptyChips.replaceChildren(...ASKS[kind].map((q) => h("button.chip", { type: "button", text: q, onclick: () => ask(q) })));
 }
