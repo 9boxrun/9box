@@ -40,7 +40,7 @@
 
 <main class="docs">
   <nav class="toc" aria-label="On this page">
-    <a href="#start">Start</a><a href="#terminal">Terminal</a><a href="#nine">Nine</a><a href="#ask">Ask Claude</a><a href="#agents">Agents</a><a href="#credits">Credits</a><a href="#prices">Prices</a><a href="#data">Your data</a><a href="#api">Public API</a><a href="#9box">$9BOX</a>
+    <a href="#start">Start</a><a href="#terminal">Terminal</a><a href="#nine">Nine</a><a href="#ask">Ask Claude</a><a href="#agents">Agents</a><a href="#credits">Credits</a><a href="#prices">Prices</a><a href="#data">Your data</a><a href="#api">Public API</a><a href="#check">Check it yourself</a><a href="#9box">$9BOX</a>
   </nav>
   <article>
     <h1>Docs</h1>
@@ -134,6 +134,16 @@ GET https://9box.run/api/agent?id=...</code></pre>
       </tbody>
     </table></div>
     <p>Market and coin answers are cached for about 10 seconds, so asking more often returns the same numbers.</p>
+
+    <h2 id="check">Check it yourself</h2>
+    <p>Nothing here has to be taken on trust.</p>
+    <ul>
+      <li><b>The code</b> that runs this site is on <a data-link="github">GitHub</a>, with its tests: the rules behind the nine, the buy, the deposit check and the billing.</li>
+      <li><b>Market numbers.</b> Every trade in the terminal and in <code>/api/market</code> carries its transaction hash, and the answer names the block it was read at. Look any of them up on the <a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">explorer</a>.</li>
+      <li><b>A Nine buy.</b> Your wallet shows the call before you sign. Afterwards the transaction shows your ETH going to the Uniswap router and each coin going from its pool to your address.</li>
+      <li><b>Replies.</b> The cost under each reply comes from the token counts Anthropic reports for it. Your account shows the total for each day.</li>
+      <li><b>Agent fees.</b> An agent's page lists every payout that was credited to it, with a link to the transaction.</li>
+    </ul>
 
     <h2 id="9box">$9BOX</h2>
     <div class="ca9" data-ca hidden></div>
