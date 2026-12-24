@@ -54,3 +54,5 @@ export const PONS = Object.freeze({
 
 // The site's own coin, 10% of every buy on the Nine screen. Empty until it is launched.
 export const NINEBOX_TOKEN = (process.env.NINEBOX_TOKEN || COIN).toLowerCase();
+// Coins the people behind the site have a stake in. They are never one of the nine.
+export const leaveOut = () => (process.env.NINE_LEAVE_OUT || "").toLowerCase().match(/0x[0-9a-f]{40}/g) || [];
