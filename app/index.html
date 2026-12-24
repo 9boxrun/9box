@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>9box.run terminal</title>
+<meta name="description" content="A live terminal for Pons on Robinhood Chain: every ETH-paired coin, trade and creator fee, with Claude to ask about them and agents that launch their own coin.">
+<meta name="theme-color" content="#0d0628">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{if(sessionStorage.getItem('nb_fx'))document.documentElement.classList.add('hold')}catch{}</script>
+<link rel="stylesheet" href="/src/brand.css">
+<link rel="stylesheet" href="/src/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1eafe"/><stop offset="1" stop-color="#cdb9fc"/></linearGradient>
+    <linearGradient id="gL" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#8f97fd"/><stop offset=".5" stop-color="#6d67fd"/><stop offset="1" stop-color="#4a2ffb"/></linearGradient>
+    <linearGradient id="gR" x1=".7" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#b872fc"/><stop offset=".5" stop-color="#9751f8"/><stop offset="1" stop-color="#7428f4"/></linearGradient>
+    <symbol id="lg" viewBox="0 0 32 32">
+      <path d="M16 1.03 29.06 8.66 16 16.08 2.96 8.66Z" fill="url(#gT)"/>
+      <path d="M2.96 8.66 16 16.08V30.97L2.96 23.43Z" fill="url(#gL)"/>
+      <path d="M29.06 8.66 16 16.08V30.97L29.06 23.43Z" fill="url(#gR)"/>
+      <path d="M16 1.03 29.06 8.66V23.43L16 30.97 2.96 23.43V8.66ZM2.96 8.66 16 16.08 29.06 8.66M16 16.08V30.97" fill="none" stroke="#f8f2fe" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="up" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.9Zm-1.1 16.2h1.7L7.4 4.7H5.6Z" fill="currentColor"/></symbol>
+    <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8a10.4 10.4 0 0 0-3.3 20.3c.5.1.7-.2.7-.5v-1.9c-2.9.6-3.5-1.3-3.5-1.3-.5-1.2-1.2-1.5-1.2-1.5-.9-.7.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 1.9v2.9c0 .3.2.6.7.5A10.4 10.4 0 0 0 12 1.8Z"/></symbol>
+    <symbol id="i-term" viewBox="0 0 20 20"><path d="M3 5.5 7.5 10 3 14.5M10 15h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-nine" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 20 20"><path d="M3 5.6A2.6 2.6 0 0 1 5.6 3h8.8A2.6 2.6 0 0 1 17 5.6v5.8a2.6 2.6 0 0 1-2.6 2.6H9l-4 3v-3.1a2.6 2.6 0 0 1-2-2.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 20 20"><path d="M10 2.6 16.4 6v7.6L10 17.2 3.6 13.6V6ZM3.6 6 10 9.6 16.4 6M10 9.6v7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-acct" viewBox="0 0 20 20"><path d="M3 7.2A2.2 2.2 0 0 1 5.2 5h9.6A2.2 2.2 0 0 1 17 7.2v6.6a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 13.8ZM3 8.6h14M12.5 12.4h1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="stop" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<template id="lgMark"><svg><use href="#lg"/></svg></template>
+<div class="bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
+
+<header class="top gl bf">
+  <a class="brand" href="/" aria-label="9box.run home"><svg><use href="#lg"/></svg><span>9box<em>.run</em></span></a>
+  <nav class="tabs" aria-label="App">
+    <a href="#terminal" data-tab="terminal">Terminal</a>
+    <a href="#nine" data-tab="nine">Nine</a>
+    <a href="#chat" data-tab="chat">Ask Claude</a>
+    <a href="#loop" data-tab="loop">Agents</a>
+    <a href="#account" data-tab="account">Account</a>
+  </nav>
+  <span class="grow"></span>
+  <a class="coin9" data-link="coin"><i></i>$9BOX</a>
+  <a class="soc" data-link="x" aria-label="9box.run on X" title="X"><svg><use href="#x"/></svg></a>
+  <a class="soc" data-link="github" aria-label="GitHub" title="GitHub"><svg><use href="#gh"/></svg></a>
+  <button class="soc snd" type="button" data-sound aria-pressed="true" aria-label="Sound" title="Sound is on"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor"/><path class="s-on" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="s-off" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <a class="pill" id="balPill" href="#account" hidden><span>Credits</span><b id="balTop">$0.00</b></a>
+  <button class="btn w sm" id="walletBtn" type="button">Sign in</button>
+</header>
+<nav class="dock bf" aria-label="App">
+  <a href="#terminal" data-tab="terminal"><svg><use href="#i-term"/></svg>Terminal</a>
+  <a href="#nine" data-tab="nine"><svg><use href="#i-nine"/></svg>Nine</a>
+  <a href="#chat" data-tab="chat"><svg><use href="#i-ask"/></svg>Ask</a>
+  <a href="#loop" data-tab="loop"><svg><use href="#i-loop"/></svg>Agents</a>
+  <a href="#account" data-tab="account"><svg><use href="#i-acct"/></svg>Account</a>
+</nav>
+
+<div class="ticker" id="ticker" hidden><div class="tk-run" id="tickRun"></div></div>
+
+<main>
+  <!-- Terminal -->
+  <section class="view term" id="v-terminal" hidden>
+    <div class="t-top">
+      <h1>Pons, live<i class="curs"></i></h1>
+      <p class="pulse" id="pulse" role="status"><i></i><span id="pulseText">Reading the last 24 hours from Robinhood Chain</span></p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+
+    <section class="card gl boxes">
+      <header class="ch"><h2>Top nine by volume</h2><p class="sub">Box height is 24 hour volume. Cubes landing are buys, cubes leaving are sells, as they happen.</p></header>
+      <div class="field"><canvas id="field" aria-hidden="true"></canvas><div class="tip ftip" id="fieldTip" hidden></div><p class="wait" id="fieldWait">Building the boxes from the last 24 hours of trades</p></div>
+    </section>
+
+    <section class="card gl tapebox">
+      <header class="ch"><h2>Trades</h2><p class="sub">Newest first</p></header>
+      <ol class="tape" id="tape"></ol>
+    </section>
+
+    <form class="cmd gl" id="cmd" autocomplete="off">
+      <label for="cmdIn" class="cmd-p" aria-hidden="true"><svg><use href="#i-term"/></svg></label>
+      <input id="cmdIn" placeholder="Ask about the market, or type a coin" aria-label="Ask Claude about the market, or find a coin" role="combobox" aria-expanded="false" aria-controls="cmdList" maxlength="600">
+      <button class="btn w sm" type="submit">Ask</button>
+      <ul class="cmd-list" id="cmdList" role="listbox" hidden></ul>
+    </form>
+    <div class="chips" id="chips"></div>
+
+    <section class="card gl board">
+      <header class="ch"><h2>Coins</h2>
+        <div class="seg" id="seg" role="group" aria-label="Sort coins">
+          <button type="button" data-s="vol" aria-pressed="true">Volume</button><button type="button" data-s="new">New</button><button type="button" data-s="up">Up</button><button type="button" data-s="down">Down</button><button type="button" data-s="fees">Fees</button>
+        </div>
+      </header>
+      <div class="rows" id="rows"></div>
+      <button class="btn g full" id="moreRows" type="button" hidden>Show more</button>
+    </section>
+
+    <div class="t-side">
+      <section class="card gl"><header class="ch"><h2>Volume per hour</h2><p class="sub" id="volUnit"></p></header><div id="volChart"></div></section>
+      <section class="card gl"><header class="ch"><h2>Launches per hour</h2><p class="sub">New coins paired with ETH</p></header><div id="launchChart"></div></section>
+    </div>
+  </section>
+
+  <!-- One coin -->
+  <section class="view duo" id="v-coin" hidden>
+    <div class="col" id="coinBody"></div>
+    <div class="col rail" id="coinRail"></div>
+  </section>
+
+  <!-- Nine picks -->
+  <section class="view duo nine" id="v-nine" hidden>
+    <div class="col">
+      <div class="t-top"><h1>Nine picks</h1><p class="sub" id="nineWhen" role="status">Reading the last 24 hours from Robinhood Chain</p><button class="btn g sm jump" id="nineJump" type="button" hidden>Buy them together</button></div>
+      <div class="grid9" id="nineGrid"></div>
+      <div id="nineHome"></div>
+    </div>
+    <div class="col rail">
+      <section class="card gl" id="nineBuy" hidden>
+        <header class="ch"><h2>Buy them together</h2><p class="sub">One transaction</p></header>
+        <form id="nineForm" class="launch" autocomplete="off">
+          <label class="pay9"><span>You pay in ETH</span><input id="nineAmt" inputmode="decimal" value="0.1" maxlength="12" aria-describedby="nineUsd"><small id="nineUsd"></small></label>
+          <div class="seg" id="nineAmts" role="group" aria-label="Amounts in ETH"></div>
+          <div class="bar9" id="nineBar" aria-hidden="true"></div>
+          <ul class="legs9" id="nineLegs"></ul>
+          <div class="slip9"><span>Skip a coin that would give less than quoted by more than</span><div class="seg" id="nineSlip" role="group" aria-label="Price limit"></div></div>
+          <p class="warn9" id="nineWarn" role="status"></p>
+          <div class="hold9" id="nineHold"></div>
+          <button class="btn w full" id="nineGo" type="submit">Buy</button>
+        </form>
+        <p class="note" id="nineNote" role="status"></p>
+        <p class="sub">$9BOX is the coin of 9box.run. It takes at least 10% of every buy made here. You can raise that part, but not lower or skip it. Buying here also takes 100,000 $9BOX in your wallet; holding is enough, nothing is locked or spent. You sign from your own wallet and the coins go straight to it. If a pick moves past your limit it is skipped and its ETH comes back in the same transaction. Amounts include the Pons fee of 1% and any creator tax.</p>
+      </section>
+      <section class="card gl" id="nineDone" hidden></section>
+      <section class="card gl">
+        <header class="ch"><h2>How the nine are picked</h2></header>
+        <ul class="rules9">
+          <li>At least 80 trades and 3 ETH of volume in the last 24 hours, and a quarter of the trades or more are sells</li>
+          <li>Launched at least 6 hours ago and worth 4 ETH or more</li>
+          <li>Not down by more than half, and not up more than ten times, over the window</li>
+          <li>0.05 ETH of it can be bought and sold back right now for a loss of 12% or less, fees included. That loss is the exit cost.</li>
+          <li>Of coins that share a ticker only the most traded one counts. Coins launched by agents here are left out.</li>
+        </ul>
+        <p class="sub">The coins that pass are ranked by their average place in volume, trades and exit cost. No one picks by hand. The rules describe the last 24 hours, not the next ones: these coins can lose all their value, so spend only what you can lose.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- Ask -->
+  <section class="view ask" id="v-chat" hidden>
+    <section class="chat gl bf" id="chatPanel" aria-label="Chat">
+      <div class="chat-head">
+        <div class="who"><span class="who-mark" id="whoMark"></span><span class="who-text"><b id="whoName">Claude Haiku 5.5</b><small id="whoSub">by Anthropic</small></span></div>
+        <label class="live" id="liveWrap"><input type="checkbox" id="liveOn" checked><i></i><span>Live Pons data</span></label>
+        <button class="lnk" id="newChat" type="button">New chat</button>
+      </div>
+      <div class="msgs" id="msgs" aria-live="polite">
+        <div class="empty" id="empty"><h2 id="emptyTitle"></h2><p id="emptyText"></p><div class="chips" id="emptyChips"></div><p class="dim" id="emptyDim"></p></div>
+      </div>
+      <form class="composer" id="composer" autocomplete="off">
+        <textarea id="input" rows="1" aria-label="Message"></textarea>
+        <button class="send" id="send" type="submit" disabled aria-label="Send"><svg><use href="#up"/></svg></button>
+      </form>
+      <p class="note" id="chatNote" role="status"></p>
+    </section>
+  </section>
+
+  <!-- Agents -->
+  <section class="view duo" id="v-loop" hidden>
+    <div class="col">
+      <div class="t-top"><h1>Agents</h1><p class="sub">An agent is Claude with instructions of its own and a coin on Pons. Each trade of the coin pays a fee, and the creator's share buys the agent's replies.</p></div>
+      <section class="card gl" id="mineCard" hidden><header class="ch"><h2>Your agents</h2></header><div class="agents" id="mineList"></div></section>
+      <section class="card gl" id="allCard" hidden><header class="ch"><h2>All agents</h2></header><div class="agents" id="agentList"></div></section>
+      <section class="card gl"><header class="ch"><h2>What coin fees buy</h2><p class="sub long">Creator fees Pons paid out in the last 24 hours, and the Claude replies that much covers at 1,000 tokens in and 300 out</p></header><div class="rows earn" id="earnRows"></div></section>
+    </div>
+    <div class="col rail">
+      <section class="card gl" id="launchCard">
+        <header class="ch"><h2>Launch an agent</h2></header>
+        <div class="preview" id="preview"><span id="pvLogo"></span><div><b id="pvName">Name</b><small id="pvSym">$SYMBOL</small></div></div>
+        <form id="launchForm" class="launch">
+          <div class="two">
+            <label class="field"><span>Name</span><input id="agName" maxlength="32" autocomplete="off" required></label>
+            <label class="field"><span>Symbol</span><input id="agSymbol" maxlength="10" autocomplete="off" autocapitalize="characters" required></label>
+          </div>
+          <label class="field"><span>Logo</span><input id="agLogo" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+          <label class="field"><span>Instructions</span><textarea id="agInstr" rows="5" maxlength="2000" placeholder="Who the agent is, what it knows and how it answers. Everyone can read this." required></textarea></label>
+          <button class="btn w full" id="launchBtn" type="submit">Launch on Pons</button>
+        </form>
+        <p class="note" id="launchNote" role="status"></p>
+        <p class="sub">The coin pairs with ETH and has no creator tax. Pons pays the gas. Creator fees go to the 9box.run treasury, which credits them to the agent at the ETH price when Pons pays them out. One launch per wallet per day, from a wallet that has added credits.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- One agent -->
+  <section class="view duo" id="v-agent" hidden>
+    <div class="col" id="agentBody"></div>
+    <div class="col rail" id="agentRail"></div>
+  </section>
+
+  <!-- Account -->
+  <section class="view duo" id="v-account" hidden>
+    <div class="col">
+      <div class="t-top"><h1>Account</h1><p class="sub" id="acctSub">Sign a message with your wallet to prove it is yours. Signing is free and sends nothing on chain.</p></div>
+      <div id="signedOut"><button class="btn w" id="walletBtn2" type="button">Sign in with wallet</button></div>
+      <div id="signedIn" class="stack" hidden>
+        <div class="kpis three" id="acctKpis"></div>
+        <section class="card gl"><header class="ch"><h2>Spent per day</h2><p class="sub">On replies you paid for, last 14 days (UTC)</p></header><div id="spendChart"></div></section>
+        <section class="card gl"><header class="ch"><h2>Added</h2></header><ul class="hist" id="hist"></ul></section>
+        <button class="lnk" id="signOut" type="button">Sign out</button>
+      </div>
+    </div>
+    <div class="col rail">
+      <section class="card gl" id="credits" hidden>
+        <header class="ch"><h2>Add credits</h2></header>
+        <p class="sub">Send ETH on Robinhood Chain from this wallet. The transfer is checked on chain and turned into credits at the ETH price of that moment.</p>
+        <form id="depForm" class="dep">
+          <label class="amt"><input id="amt" inputmode="decimal" value="0.002" aria-label="Amount in ETH"><span>ETH</span></label>
+          <p class="est" id="est"></p>
+          <button class="btn w full" id="depBtn" type="submit">Send ETH</button>
+        </form>
+        <details class="already"><summary>Sent ETH already?</summary>
+          <form id="claimForm" class="claim"><input id="txh" placeholder="Transaction hash" aria-label="Transaction hash" spellcheck="false"><button class="btn g sm" type="submit">Check</button></form>
+        </details>
+        <p class="note" id="depNote" role="status"></p>
+      </section>
+      <section class="card gl">
+        <header class="ch"><h2>Prices</h2><p class="sub">Claude Haiku 5.5, per 1M tokens</p></header>
+        <table class="prices"><tbody id="prices"></tbody></table>
+        <p class="sub" id="priceNote"></p>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>&copy; 2026 9Box Hood Labs LLC</span>
+  <nav aria-label="Footer"><a href="/">Home</a><a href="/docs">Docs</a><a href="/#privacy">Privacy</a><a data-link="x">X</a></nav>
+</footer>
+
+<dialog class="sheet gl" id="walletSheet" aria-labelledby="wsTitle">
+  <form method="dialog"><h2 id="wsTitle">Sign in</h2><button class="lnk" aria-label="Close">Close</button></form>
+  <div id="walletList" class="wallets"></div>
+  <p class="note" id="acctNote" role="status"></p>
+</dialog>
+
+<script type="module" src="/src/links.js"></script>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>
