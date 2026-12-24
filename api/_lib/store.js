@@ -75,6 +75,7 @@ function postgres(url) {
     fees: `${prefix}agent_fees`,
     usage: `${prefix}usage`,
     logos: `${prefix}logos`,
+    free: `${prefix}free`,
   };
 
   let ready;
@@ -106,6 +107,7 @@ function postgres(url) {
          replies integer NOT NULL, micro bigint NOT NULL, PRIMARY KEY (day, payer, agent_id))`,
       ),
       sql.query(`CREATE INDEX IF NOT EXISTS ${t.usage}_by_agent ON ${t.usage} (agent_id, day DESC)`),
+      sql.query(`CREATE TABLE IF NOT EXISTS ${t.free} (key text PRIMARY KEY, used integer NOT NULL)`),
       sql.query(`CREATE TABLE IF NOT EXISTS ${t.logos} (address text PRIMARY KEY, webp text NOT NULL, at timestamptz NOT NULL DEFAULT now())`),
     ]);
   const q = async (text, params) => {
@@ -286,6 +288,23 @@ function postgres(url) {
       );
       return rows.map((r) => ({ day: r.day, replies: r.replies, micro: Number(r.micro) }));
     },
+    // Counts one more use of `key` (a wallet, or a UTC day for everyone) unless `max` is reached.
+    async takeFree(key, max) {
+      if (max < 1) return false;
+      const rows = await q(
+        `INSERT INTO ${t.free} (key, used) VALUES ($1, 1)
+         ON CONFLICT (key) DO UPDATE SET used = ${t.free}.used + 1 WHERE ${t.free}.used < $2 RETURNING used`,
+        [low(key), max],
+      );
+      return rows.length === 1;
+    },
+    async giveFree(key) {
+      await q(`UPDATE ${t.free} SET used = used - 1 WHERE key = $1 AND used > 0`, [low(key)]);
+    },
+    async freeUsed(key) {
+      const [r] = await q(`SELECT used FROM ${t.free} WHERE key = $1`, [low(key)]);
+      return r ? r.used : 0;
+    },
     // Coin logos, as small WebP files, by the address the coin gives for its logo. Kept for 60 days.
     async logo(address) {
       const [r] = await q(`SELECT webp FROM ${t.logos} WHERE address = $1`, [address]);
@@ -312,6 +331,7 @@ function memory() {
   const fees = new Map();
   const usage = new Map();
   const logos = new Map();
+  const free = new Map();
   const live = (m, k) => {
     const e = m.get(k);
     if (e && e.expires <= Date.now()) {
@@ -327,6 +347,19 @@ function memory() {
   };
   return {
     kind: "memory",
+    async takeFree(key, max) {
+      const n = free.get(low(key)) || 0;
+      if (n >= max) return false;
+      free.set(low(key), n + 1);
+      return true;
+    },
+    async giveFree(key) {
+      const n = free.get(low(key)) || 0;
+      if (n > 0) free.set(low(key), n - 1);
+    },
+    async freeUsed(key) {
+      return free.get(low(key)) || 0;
+    },
     async logo(address) {
       return logos.get(address) || null;
     },

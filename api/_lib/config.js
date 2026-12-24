@@ -24,6 +24,13 @@ export const CONFIRMATIONS = Number(process.env.DEPOSIT_CONFIRMATIONS || 2);
 // Percent added on top of Anthropic's price. 0 means users pay exactly what Anthropic charges.
 export const markupPct = () => Math.max(0, Number(process.env.MARKUP_PCT || 0));
 
+// Free replies for a wallet that has no credits, so anyone can check that chat is real.
+// The site pays for them. FREE_REPLIES_PER_DAY caps them for everyone together; 0 turns them off.
+export const FREE_PER_WALLET = 3;
+export const freePerDay = () => Math.max(0, Math.floor(Number(process.env.FREE_REPLIES_PER_DAY || 0)) || 0);
+// A question that could cost more than this (micro-USD) is never free.
+export const FREE_MAX_MICRO = 5_000;
+
 export const SESSION_TTL = 7 * 24 * 3600;
 export const NONCE_TTL = 10 * 60;
 
