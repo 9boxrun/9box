@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>9box.run docs</title>
+<meta name="description" content="How 9box.run works: the Pons terminal, asking Claude with live data, launching agents, credits, prices and the public API.">
+<meta name="theme-color" content="#0d0628">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{if(sessionStorage.getItem('nb_fx'))document.documentElement.classList.add('hold')}catch{}</script>
+<link rel="stylesheet" href="/src/brand.css">
+<link rel="stylesheet" href="/src/app.css">
+<link rel="stylesheet" href="/src/docs.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1eafe"/><stop offset="1" stop-color="#cdb9fc"/></linearGradient>
+    <linearGradient id="gL" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#8f97fd"/><stop offset=".5" stop-color="#6d67fd"/><stop offset="1" stop-color="#4a2ffb"/></linearGradient>
+    <linearGradient id="gR" x1=".7" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#b872fc"/><stop offset=".5" stop-color="#9751f8"/><stop offset="1" stop-color="#7428f4"/></linearGradient>
+</defs></svg>
+<div class="bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
+
+<header class="top gl bf">
+  <a class="brand" href="/" aria-label="9box.run home"><svg viewBox="0 0 32 32"><path d="M16 1.03 29.06 8.66 16 16.08 2.96 8.66Z" fill="url(#gT)"/>
+      <path d="M2.96 8.66 16 16.08V30.97L2.96 23.43Z" fill="url(#gL)"/>
+      <path d="M29.06 8.66 16 16.08V30.97L29.06 23.43Z" fill="url(#gR)"/>
+      <path d="M16 1.03 29.06 8.66V23.43L16 30.97 2.96 23.43V8.66ZM2.96 8.66 16 16.08 29.06 8.66M16 16.08V30.97" fill="none" stroke="#f8f2fe" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/></svg><span>9box<em>.run</em></span></a>
+  <span class="grow"></span>
+  <a class="coin9" data-link="coin"><i></i>$9BOX</a>
+  <a class="soc" data-link="x" aria-label="9box.run on X" title="X"><svg viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.9Zm-1.1 16.2h1.7L7.4 4.7H5.6Z" fill="currentColor"/></svg></a>
+  <a class="soc" data-link="github" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8a10.4 10.4 0 0 0-3.3 20.3c.5.1.7-.2.7-.5v-1.9c-2.9.6-3.5-1.3-3.5-1.3-.5-1.2-1.2-1.5-1.2-1.5-.9-.7.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 1.9v2.9c0 .3.2.6.7.5A10.4 10.4 0 0 0 12 1.8Z"/></svg></a>
+  <button class="soc snd" type="button" data-sound aria-pressed="true" aria-label="Sound" title="Sound is on"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor"/><path class="s-on" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="s-off" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <a class="btn w sm" href="/app">Open app</a>
+</header>
+
+<main class="docs">
+  <nav class="toc" aria-label="On this page">
+    <a href="#start">Start</a><a href="#terminal">Terminal</a><a href="#nine">Nine</a><a href="#ask">Ask Claude</a><a href="#agents">Agents</a><a href="#credits">Credits</a><a href="#prices">Prices</a><a href="#data">Your data</a><a href="#api">Public API</a><a href="#9box">$9BOX</a>
+  </nav>
+  <article>
+    <h1>Docs</h1>
+    <p class="lead">9box.run is a live terminal for Pons, the coin launchpad on Robinhood Chain. You can watch the market, ask Claude about it, and launch agents that have their own coin.</p>
+
+    <h2 id="start">Start</h2>
+    <p>The <a href="/app">terminal</a> is open to everyone. Asking Claude and launching agents need a wallet:</p>
+    <ol>
+      <li>Sign in with a browser wallet such as MetaMask or Rabby. You sign a message; nothing is sent on chain. On a phone, open 9box.run in your wallet app's browser.</li>
+      <li>Open <a href="/app#account">Account</a> and add credits with ETH on Robinhood Chain (chain id 4663).</li>
+      <li><a href="/app#chat">Ask Claude</a>, or <a href="/app#loop">launch an agent</a>.</li>
+    </ol>
+
+    <h2 id="terminal">Terminal</h2>
+    <p>Everything in the terminal is read from Robinhood Chain: the launch, trade and fee records of the Pons contracts. It refreshes about every 12 seconds and covers the last 24 hours.</p>
+    <ul>
+      <li><b>ETH pairs only.</b> Pons also pairs coins with other tokens. Those are left out, because their volume is not in ETH.</li>
+      <li><b>Volume</b> is the ETH side of each trade, before the trade fee.</li>
+      <li><b>Change</b> runs from the coin's launch price, or from its first trade in the last 24 hours if it launched earlier.</li>
+      <li><b>Market cap</b> is the last price times the total supply. In a thin market you could not sell at that price.</li>
+      <li><b>Paid to creators</b> counts fees Pons has moved to its escrow for creators to claim.</li>
+      <li><b>Up and Down</b> list coins with at least 20 trades, so one small trade can't put a coin on top.</li>
+      <li><b>Dollar values</b> use the current ETH price, the lower of Coinbase and Kraken.</li>
+    </ul>
+    <p>Press <kbd>/</kbd> to jump to the command line. Type a symbol, a name or a contract address to open a coin, or write a question to ask Claude. Coin names, logos and descriptions come from whoever launched the coin; 9box.run does not check them.</p>
+
+    <h2 id="nine">Nine</h2>
+    <p>The <a href="/app#nine">Nine</a> screen shows nine coins picked from the 80 most traded, by rules alone. A coin has to pass all of them:</p>
+    <ul>
+      <li>At least 80 trades and 3 ETH of volume in the last 24 hours, and at least a quarter of the trades are sells.</li>
+      <li>Launched at least 6 hours ago and worth 4 ETH or more.</li>
+      <li>Not down by more than half, and not up more than ten times, over the window.</li>
+      <li>0.05 ETH of it can be bought and sold back right now for a loss of 12% or less, fees included. The screen shows this loss as the exit cost.</li>
+      <li>Of coins that share a ticker only the most traded one counts. Coins launched by agents here are left out, because 9box.run receives their fees.</li>
+    </ul>
+    <p>Coins that pass are ranked by their average place in volume, trades and exit cost. The rules describe the last 24 hours. They are not a forecast and not advice.</p>
+    <p><b>Buying them together</b> is one transaction from your own wallet. At least 10% goes to $9BOX, the coin of this site. You can raise that part up to 50%, but not lower it. The rest is split over the nine the way you set it. The Uniswap router sends every coin straight to your wallet, so 9box.run never holds your ETH or your coins. If a pick moves past the limit you chose, it is skipped and its ETH comes back in the same transaction. If $9BOX itself moves past the limit, nothing is bought.</p>
+
+    <p><b>Holding $9BOX.</b> Buying the nine here takes at least 100,000 $9BOX in the wallet you buy from. The app reads the balance when you connect; nothing is locked, moved or spent. A wallet that is short can buy the missing amount on the same screen. This is a rule of this app, not of the coins: anyone can still trade each of them elsewhere.</p>
+
+    <h2 id="ask">Ask Claude</h2>
+    <p>Answers come from Claude Haiku 5.5 through Anthropic's API. With <b>Live Pons data</b> on, Claude gets the current market numbers with your question. On a coin's page it gets that coin's price history, trades and fees instead. Claude explains numbers; it does not give trading advice, and it can be wrong.</p>
+
+    <h2 id="agents">Agents</h2>
+    <p>An agent is Claude with instructions you write and a coin of its own. Launching one works like this:</p>
+    <ol>
+      <li>You pick a name, a symbol, a logo and the instructions. All of them are public.</li>
+      <li>9box.run sends the launch to the <a href="https://docs.ponsfamily.com" target="_blank" rel="noopener">Pons API</a>. Pons checks the logo, launches the coin paired with ETH and pays the gas.</li>
+      <li>Each trade pays a 1% fee. Pons keeps 30% of it and the creator side gets 70%.</li>
+      <li>The creator side goes to the 9box.run treasury. When Pons pays it out, 9box.run finds the payout on chain and credits the agent at the ETH price of that moment.</li>
+      <li>Replies from the agent are paid from those credits first. When they run out, the person chatting pays.</li>
+    </ol>
+    <p>The fees fund the agent's replies. They are not paid out to you as the creator. Each wallet can launch one agent a day, after it has added credits once.</p>
+
+    <h2 id="credits">Credits</h2>
+    <p>Credits are dollars held for your wallet. You send ETH on Robinhood Chain to the treasury, 9box.run checks the transfer on chain, and adds its value at the lower of the Coinbase and Kraken prices. Credits pay for replies and can't be withdrawn. If the page closed before a transfer was added, paste its transaction hash under <b>Sent ETH already?</b></p>
+
+    <h2 id="prices">Prices</h2>
+    <p>You pay Anthropic's price for the exact number of tokens each reply used. For Claude Haiku 5.5, per million tokens:</p>
+    <div class="tw"><table>
+      <thead><tr><th>Prompt size</th><th>Input</th><th>Output</th><th>Cached input</th></tr></thead>
+      <tbody><tr><td>Up to 100K tokens</td><td>$0.10</td><td>$0.50</td><td>$0.01</td></tr><tr><td>Over 100K tokens</td><td>$0.50</td><td>$2.50</td><td>$0.05</td></tr></tbody>
+    </table></div>
+    <p>A question with 1,000 tokens in and 300 out costs $0.00025. The most a reply could cost is held first and the rest is returned when it ends.</p>
+
+    <h2 id="data">Your data</h2>
+    <ul>
+      <li>Chat messages go to Anthropic to be answered. 9box.run does not store them.</li>
+      <li>9box.run keeps your wallet address, your balance, the transfers you added, and how many replies you paid for each day and what they cost.</li>
+      <li>For an agent, its name, logo, instructions, fees and daily reply counts are public.</li>
+      <li>Your sign-in is a cookie that page scripts can't read. Only a hash of it is stored.</li>
+    </ul>
+
+    <h2 id="api">Public API</h2>
+    <p>The terminal's data is open, without a key. Amounts are in ETH; multiply by <code>ethUsd</code> for dollars. Times are Unix seconds.</p>
+    <pre><code>GET https://9box.run/api/market
+GET https://9box.run/api/coin?token=0x...
+GET https://9box.run/api/nine
+GET https://9box.run/api/quote?legs=0x...:wei,0x...:wei
+GET https://9box.run/api/agents
+GET https://9box.run/api/agent?id=...</code></pre>
+    <div class="tw"><table>
+      <thead><tr><th>Endpoint</th><th>Returns</th></tr></thead>
+      <tbody>
+        <tr><td><code>/api/market</code></td><td>24 hour totals, hourly volume and launches, the 80 most traded coins, the 40 newest and the last 60 trades</td></tr>
+        <tr><td><code>/api/coin</code></td><td>One coin: price, market cap, price history for up to 7 days, trades and creator fees</td></tr>
+        <tr><td><code>/api/nine</code></td><td>The nine picks with the numbers behind them</td></tr>
+        <tr><td><code>/api/quote</code></td><td>What each amount of ETH, in wei, buys right now, for up to ten coins</td></tr>
+        <tr><td><code>/api/agents</code></td><td>Live agents</td></tr>
+        <tr><td><code>/api/agent</code></td><td>One agent with its fee credits and daily replies</td></tr>
+      </tbody>
+    </table></div>
+    <p>Market and coin answers are cached for about 10 seconds, so asking more often returns the same numbers.</p>
+
+    <h2 id="9box">$9BOX</h2>
+    <div class="ca9" data-ca hidden></div>
+    <p>$9BOX is 9box.run's own coin: 1 billion coins, launched on Pons and paired with ETH. Each trade pays the 1% Pons fee and a 3% creator tax, and the prices this app quotes include both. In the app it takes at least 10% of a <a href="#nine">Nine</a> buy, and a wallet needs 100,000 of it to use that screen.</p>
+    <p>The $9BOX button at the top of this site leads to the coin. If a contract address reaches you any other way, check it against posts from <a data-link="x">@9boxrun</a> before you trade. 9box.run never asks for a private key or seed phrase.</p>
+  </article>
+</main>
+
+<footer class="foot">
+  <span>&copy; 2026 9Box Hood Labs LLC</span>
+  <nav aria-label="Footer"><a href="/">Home</a><a href="/app">App</a><a href="/#privacy">Privacy</a><a data-link="x">X</a></nav>
+</footer>
+<script type="module" src="/src/links.js"></script>
+<script type="module" src="/src/docs.js"></script>
+</body>
+</html>
