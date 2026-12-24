@@ -56,6 +56,20 @@ for (const kind of ["memory", "postgres"]) {
       assert.equal(await s.sessionAddress("u".repeat(64)), null);
     });
 
+    test("free uses stop at the limit, even in parallel, and can be given back", async () => {
+      assert.equal(await s.freeUsed(A), 0);
+      assert.equal(await s.takeFree(A, 0), false);
+      const got = await Promise.all([...Array(8)].map(() => s.takeFree(A, 3)));
+      assert.equal(got.filter(Boolean).length, 3);
+      assert.equal(await s.freeUsed(A.toLowerCase()), 3);
+      await s.giveFree(A);
+      assert.equal(await s.freeUsed(A), 2);
+      assert.equal(await s.takeFree(A, 3), true);
+      assert.equal(await s.takeFree(A, 3), false);
+      await s.giveFree(B);
+      assert.equal(await s.freeUsed(B), 0);
+    });
+
     test("usage adds up per day, for a payer and for an agent", async () => {
       await s.addUsage({ key: A, micro: 120 });
       await s.addUsage({ key: A.toLowerCase(), micro: 30 });

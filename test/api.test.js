@@ -284,6 +284,79 @@ describe("chat with Claude Haiku", () => {
     assert.equal(await balance(), 50);
   });
 
+  describe("free replies for a wallet without credits", () => {
+    const today = () => `day:${new Date().toISOString().slice(0, 10)}`;
+    const fresh = async () => {
+      const a = privateKeyToAccount(generatePrivateKey());
+      return { address: a.address, cookie: (await signIn(a)).cookie };
+    };
+    const me = async (c) => (await (await api("me.js")).GET(new Request(`${ORIGIN}/api/me`, { headers: { cookie: c } }))).json();
+    after(() => delete process.env.FREE_REPLIES_PER_DAY);
+
+    test("off unless a daily cap is set", async () => {
+      const w = await fresh();
+      assert.equal((await me(w.cookie)).free, 0);
+      assert.equal((await chat(w.cookie, hello)).status, 402);
+    });
+
+    test("three per wallet, then credits are needed", async () => {
+      process.env.FREE_REPLIES_PER_DAY = "100";
+      const w = await fresh();
+      for (let i = 3; i > 0; i--) {
+        assert.equal((await me(w.cookie)).free, i);
+        const res = await chat(w.cookie, hello);
+        assert.equal(res.status, 200);
+        assert.deepEqual(events(await res.text()).at(-1), { type: "done", stop: "end_turn", cost: 200, payer: "free" });
+      }
+      assert.equal((await me(w.cookie)).free, 0);
+      assert.equal((await chat(w.cookie, hello)).status, 402);
+      assert.equal(await (await db()).balance(w.address), 0);
+      assert.equal(await (await db()).balance("free"), 0);
+    });
+
+    test("a wallet with credits pays with them and keeps its free replies", async () => {
+      const w = await fresh();
+      await setBalance(w.address, 1_000_000);
+      assert.equal(events(await (await chat(w.cookie, hello)).text()).at(-1).payer, "you");
+      assert.equal((await me(w.cookie)).free, 3);
+    });
+
+    test("one cap a day for everyone, and a refused wallet loses nothing", async () => {
+      const used = await (await db()).freeUsed(today());
+      process.env.FREE_REPLIES_PER_DAY = String(used + 1);
+      const [a, b] = [await fresh(), await fresh()];
+      assert.equal((await chat(a.cookie, hello)).status, 200);
+      assert.equal((await chat(b.cookie, hello)).status, 402);
+      assert.equal(await (await db()).freeUsed(b.address), 0);
+      process.env.FREE_REPLIES_PER_DAY = "100";
+      assert.equal((await me(b.cookie)).free, 3);
+    });
+
+    test("no answer from Claude, no free reply used", async () => {
+      const w = await fresh();
+      const used = await (await db()).freeUsed(today());
+      claude.mode = "unauthorized";
+      assert.equal((await chat(w.cookie, hello)).status, 502);
+      claude.mode = "ok";
+      assert.equal((await me(w.cookie)).free, 3);
+      assert.equal(await (await db()).freeUsed(today()), used);
+    });
+
+    test("a question that could cost more than half a cent is not free", async () => {
+      const w = await fresh();
+      const big = { messages: [{ role: "user", content: "x".repeat(19_000) }, { role: "assistant", content: "y".repeat(19_000) }, { role: "user", content: "Hi" }] };
+      assert.equal((await chat(w.cookie, big)).status, 402);
+      assert.equal((await me(w.cookie)).free, 3);
+    });
+
+    test("ten requests at once still get three", async () => {
+      const w = await fresh();
+      const all = await Promise.all([...Array(10)].map(() => chat(w.cookie, hello)));
+      assert.equal(all.filter((r) => r.status === 200).length, 3);
+      await Promise.all(all.map((r) => r.text()));
+    });
+  });
+
   test("Anthropic refusing the key costs nothing and is not a session error", async () => {
     await setBalance(account.address, 1_000_000);
     claude.mode = "unauthorized";
