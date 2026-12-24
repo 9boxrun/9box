@@ -125,6 +125,14 @@ describe("the picks", () => {
     const list = eligible([good(1, { symbol: "ORS", vol: 5 }), good(2, { symbol: "ors", vol: 50, change: -0.9 })], NOW);
     assert.equal(list.length, 0);
   });
+  test("coins with a stake of ours come from a setting, in any case and spacing", async () => {
+    const { leaveOut } = await import("../api/_lib/config.js");
+    assert.deepEqual(leaveOut(), []);
+    process.env.NINE_LEAVE_OUT = `${addr(1).toUpperCase().replace("0X", "0x")}, ${addr(2)},junk`;
+    assert.deepEqual(leaveOut(), [addr(1), addr(2)]);
+    assert.equal(eligible([good(1), good(2), good(3)], NOW, new Set(leaveOut())).length, 1);
+    delete process.env.NINE_LEAVE_OUT;
+  });
   test("coins to skip are left out", () => assert.equal(eligible([good(1)], NOW, new Set([addr(1)])).length, 0));
   test("ranks by the average place", () => {
     const r = rank([good(1, { vol: 5, trades: 500, cost: 0.03 }), good(2, { vol: 50, trades: 100, cost: 0.11 }), good(3, { vol: 20, trades: 300, cost: 0.05 })]);
