@@ -40,11 +40,11 @@
 
 <main class="docs">
   <nav class="toc" aria-label="On this page">
-    <a href="#start">Start</a><a href="#terminal">Terminal</a><a href="#nine">Nine</a><a href="#ask">Ask Claude</a><a href="#agents">Agents</a><a href="#credits">Credits</a><a href="#prices">Prices</a><a href="#data">Your data</a><a href="#api">Public API</a><a href="#check">Check it yourself</a><a href="#9box">$9BOX</a>
+    <a href="#start">Start</a><a href="#terminal">Terminal</a><a href="#nine">Nine</a><a href="#trade">Trade</a><a href="#ask">Ask Claude</a><a href="#agents">Agents</a><a href="#credits">Credits</a><a href="#prices">Prices</a><a href="#data">Your data</a><a href="#api">Public API</a><a href="#check">Check it yourself</a><a href="#9box">$9BOX</a>
   </nav>
   <article>
     <h1>Docs</h1>
-    <p class="lead">9box.run is a live terminal for Pons, the coin launchpad on Robinhood Chain. You can watch the market, ask Claude about it, and launch agents that have their own coin.</p>
+    <p class="lead">9box.run is a live terminal for Pons, the coin launchpad on Robinhood Chain. You can watch the market, buy nine coins in one transaction, open eight perps together, ask Claude about it all, and launch agents that have their own coin.</p>
 
     <h2 id="start">Start</h2>
     <p>The <a href="/app">terminal</a> is open to everyone. Asking Claude and launching agents need a wallet:</p>
@@ -81,6 +81,23 @@
 
     <p><b>Holding $9BOX.</b> Buying the nine here takes at least 100,000 $9BOX in the wallet you buy from. The app reads the balance when you connect; nothing is locked, moved or spent. A wallet that is short can buy the missing amount on the same screen. This is a rule of this app, not of the coins: anyone can still trade each of them elsewhere.</p>
 
+    <h2 id="trade">Trade</h2>
+    <p>The <a href="/app#trade">Trade</a> screen opens a mixed nine: one box of $9BOX and eight perps on <a href="https://lighter.xyz" target="_blank" rel="noopener">Lighter</a>, the perp exchange on Robinhood Chain. A perp follows the price of something without you owning it. Long earns when the price rises, short when it falls.</p>
+    <p>The boxes start with the most traded markets of the last 24 hours: three crypto, three shares, and two indexes, metals or energy. Each has at least $500,000 of volume and allows 5x or more. You can swap every box, pick long or short, and give a box more or less weight. The start is not advice.</p>
+    <p><b>What happens when you open.</b></p>
+    <ol>
+      <li>One transaction turns 10% of your ETH into $9BOX, which goes to your wallet, and the rest into USDG, the dollar Lighter counts in. If either misses its price limit, nothing happens.</li>
+      <li>You allow Lighter to take exactly that USDG, then move it into your own account there. The first time, this creates the account.</li>
+      <li>Once per browser, you sign a message that approves a trading key.</li>
+      <li>The eight orders go out together. Each fills within 1% of the price shown or not at all. The app then looks at your account and tells you which ones opened.</li>
+      <li>If you chose a stop, it is set for each position, and the app tells you if one is missing.</li>
+    </ol>
+    <p>If you stop halfway, your money is in your wallet as USDG or in your Lighter account. The screen offers to go on from there.</p>
+    <p><b>Risk.</b> With leverage of 1x to 5x, gains and losses are that much larger. All positions share one margin. When the account is worth less than Lighter's maintenance margin, Lighter liquidates it, and you can lose everything you put in. The screen shows how far all prices may move against you before that happens. A stop sells at the market once its price is hit, so in a fast move it fills at a worse one, and it expires after 28 days. Funding is paid or received every hour.</p>
+    <p><b>The trading key.</b> Your browser makes it and keeps it, encrypted with a key the browser won't hand out. Orders are signed there and go straight to Lighter. The key can trade, and pay out to the wallet that owns the account, but nowhere else. 9box.run never receives it. If you clear the browser's data, the next visit makes a new one.</p>
+    <p><b>Closing and taking money out.</b> Close one position or all of them on the same screen; a close fills within 3% or not at all. Payouts go from Lighter to your wallet as USDG and can take some hours. Opening here takes 100,000 $9BOX in your wallet. Closing and taking money out never do. Your account is yours: you can also reach it at Lighter with the same wallet.</p>
+    <p><b>Fees and limits.</b> 9box.run takes no fee on perps, and Lighter charges standard accounts none at the moment. The ETH to $9BOX trade carries the Pons fee and creator tax. Lighter decides who it serves and turns some countries and wallets away. Check that perps are allowed where you live.</p>
+
     <h2 id="ask">Ask Claude</h2>
     <p>Answers come from Claude Haiku 5.5 through Anthropic's API. With <b>Live Pons data</b> on, Claude gets the current market numbers with your question. On a coin's page it gets that coin's price history, trades and fees instead. Claude explains numbers; it does not give trading advice, and it can be wrong.</p>
 
@@ -111,6 +128,7 @@
       <li>Chat messages go to Anthropic to be answered. 9box.run does not store them.</li>
       <li>9box.run keeps your wallet address, your balance, the transfers you added, and how many replies you paid for each day and what they cost.</li>
       <li>For an agent, its name, logo, instructions, fees and daily reply counts are public.</li>
+      <li>On the Trade screen your browser talks to Lighter directly. 9box.run stores nothing about your positions, and Lighter shows every account's positions publicly.</li>
       <li>Your sign-in is a cookie that page scripts can't read. Only a hash of it is stored.</li>
     </ul>
 
@@ -120,6 +138,7 @@
 GET https://9box.run/api/coin?token=0x...
 GET https://9box.run/api/nine
 GET https://9box.run/api/quote?legs=0x...:wei,0x...:wei
+GET https://9box.run/api/perps
 GET https://9box.run/api/agents
 GET https://9box.run/api/agent?id=...</code></pre>
     <div class="tw"><table>
@@ -129,6 +148,7 @@ GET https://9box.run/api/agent?id=...</code></pre>
         <tr><td><code>/api/coin</code></td><td>One coin: price, market cap, price history for up to 7 days, trades and creator fees</td></tr>
         <tr><td><code>/api/nine</code></td><td>The nine picks with the numbers behind them</td></tr>
         <tr><td><code>/api/quote</code></td><td>What each amount of ETH, in wei, buys right now, for up to ten coins</td></tr>
+        <tr><td><code>/api/perps</code></td><td>The perp markets on the Trade screen, read from Lighter, in dollars, and the eight it starts with</td></tr>
         <tr><td><code>/api/agents</code></td><td>Live agents</td></tr>
         <tr><td><code>/api/agent</code></td><td>One agent with its fee credits and daily replies</td></tr>
       </tbody>
@@ -138,7 +158,7 @@ GET https://9box.run/api/agent?id=...</code></pre>
     <h2 id="check">Check it yourself</h2>
     <p>Nothing here has to be taken on trust.</p>
     <ul>
-      <li><b>The code</b> that runs this site is on <a data-link="github">GitHub</a>, with its tests: the rules behind the nine, the buy, the deposit check and the billing.</li>
+      <li><b>The code</b> that runs this site is on <a data-link="github">GitHub</a>, with its tests: the rules behind the nine, the buy, the signing for Lighter, the deposit check and the billing.</li>
       <li><b>Market numbers.</b> Every trade in the terminal and in <code>/api/market</code> carries its transaction hash, and the answer names the block it was read at. Look any of them up on the <a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">explorer</a>.</li>
       <li><b>A Nine buy.</b> Your wallet shows the call before you sign. Afterwards the transaction shows your ETH going to the Uniswap router and each coin going from its pool to your address.</li>
       <li><b>Replies.</b> The cost under each reply comes from the token counts Anthropic reports for it. Your account shows the total for each day.</li>
