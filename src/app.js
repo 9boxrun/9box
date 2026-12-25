@@ -5,6 +5,7 @@ import { arrive, flip } from "./fx.js";
 import { capChart, m, onMarket, openCoin, startMarket, tile } from "./market.js";
 import { askedBefore, startBoxy } from "./boxy.js";
 import { openNine, startNine } from "./nine.js";
+import { openTrade, startTrade } from "./trade.js";
 import "./snow.js";
 import { $, api, count, dayClock, delta, fill, h, jump, logo, money, note, num, short, sleep, usdMicro as usd } from "./util.js";
 
@@ -474,7 +475,7 @@ function autoGrow() {
 
 // ---------- screens ----------
 // #terminal, #coin=<address>, #chat, #loop, #agent=<id>, #account
-const TAB = { terminal: "terminal", coin: "terminal", nine: "nine", chat: "chat", loop: "loop", agent: "loop", account: "account" };
+const TAB = { terminal: "terminal", coin: "terminal", nine: "nine", trade: "trade", chat: "chat", loop: "loop", agent: "loop", account: "account" };
 const VIEWS = Object.keys(TAB);
 let routed = false;
 async function route() {
@@ -508,6 +509,7 @@ async function route() {
     }
   } else if (view === "agent") openAgent(agentId, true);
   else if (view === "nine") openNine();
+  else if (view === "trade") openTrade();
   else if (view === "loop") loadAgents();
   else if (view === "account") render();
   if (view === "chat" || view === "agent") el.chatPanel.hidden = false;
@@ -742,7 +744,10 @@ const came = arrive();
     explorer: () => state.cfg?.chain.explorer || "https://robinhoodchain.blockscout.com",
     ask: askIn,
   });
-  startNine({ view: () => state.view, explorer: () => state.cfg?.chain.explorer || "https://robinhoodchain.blockscout.com", pickProvider, ensureChain, walletError });
+  const wallet = { view: () => state.view, explorer: () => state.cfg?.chain.explorer || "https://robinhoodchain.blockscout.com", pickProvider, ensureChain, walletError };
+  startNine(wallet);
+  // The one wallet this browser has, if there is no choice to make. Asking it who is connected opens nothing.
+  startTrade({ ...wallet, quietProvider: () => state.provider || (announced.length === 1 ? announced[0].provider : announced.length ? null : window.ethereum) });
   drawPreview();
   try {
     await loadConfig();
