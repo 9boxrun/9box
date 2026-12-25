@@ -5,6 +5,7 @@
 // nine sits in a sub plan that may fail on its own, so a coin whose price ran past the buyer's
 // limit is skipped and its ETH comes back in the same transaction. $9BOX may not be skipped.
 import { decodeEventLog, encodeAbiParameters, encodeFunctionData, parseAbi, parseAbiParameters, zeroAddress } from "viem";
+import { USDG } from "./lighter.js";
 
 export const ROUTER = "0x8876789976dEcBfCbBbe364623C63652db8C0904";
 export const QUOTER = "0x8Dc178eFB8111BB0973Dd9d722ebeFF267c98F94";
@@ -25,7 +26,11 @@ const SWAP = parseAbiParameters("((address currency0, address currency1, uint24 
 const PAIR = parseAbiParameters("bytes, bytes[]");
 const TRANSFER = parseAbi(["event Transfer(address indexed from, address indexed to, uint256 value)"]);
 
-export const poolKey = (token, hook) => ({ currency0: zeroAddress, currency1: token, fee: 0, tickSpacing: 200, hooks: hook });
+// Pons coins sit in pools with the Pons hook. USDG, the dollar on Robinhood Chain, has a plain 0.01% pool.
+export const poolKey = (token, hook) =>
+  token.toLowerCase() === USDG.toLowerCase()
+    ? { currency0: zeroAddress, currency1: USDG, fee: 100, tickSpacing: 1, hooks: zeroAddress }
+    : { currency0: zeroAddress, currency1: token, fee: 0, tickSpacing: 200, hooks: hook };
 
 // Splits `wei`: $9BOX gets its share, 10% unless the buyer raises it, and the nine share the
 // rest by the buyer's weights. A share under 10% is refused. Rounding
@@ -53,15 +58,17 @@ const swap = ({ token, hook, wei, min }, to) =>
     ],
   ]);
 
-// `home` and `coins` are { token, hook, wei, min }. Returns what the wallet is asked to send.
-export function buildBuy({ to, home, coins, deadline }) {
+// `home`, `must` and `coins` hold { token, hook, wei, min }. Only `coins` may be skipped: if $9BOX or
+// one of `must` misses its minimum, the whole transaction fails. Returns what the wallet is asked to send.
+export function buildBuy({ to, home, must = [], coins = [], deadline }) {
   const legs = coins.filter((c) => c.wei > 0n);
-  for (const c of [home, ...legs]) if (!(c.min > 0n)) throw new Error("A coin has no price right now. Refresh the quote.");
-  const value = [home, ...legs].reduce((a, c) => a + c.wei, 0n);
+  const firm = [home, ...must];
+  for (const c of [...firm, ...legs]) if (!(c.min > 0n)) throw new Error("A coin has no price right now. Refresh the quote.");
+  const value = [...firm, ...legs].reduce((a, c) => a + c.wei, 0n);
   if (home.wei < (value * BigInt(HOME_BPS)) / 10_000n) throw new Error("$9BOX takes at least 10% of a buy.");
-  const commands = `0x${V4_SWAP}${SUB_PLAN_MAY_FAIL.repeat(legs.length)}${SWEEP}`;
+  const commands = `0x${V4_SWAP.repeat(firm.length)}${SUB_PLAN_MAY_FAIL.repeat(legs.length)}${SWEEP}`;
   const inputs = [
-    swap(home, to),
+    ...firm.map((c) => swap(c, to)),
     ...legs.map((c) => encodeAbiParameters(PAIR, [`0x${V4_SWAP}`, [swap(c, to)]])),
     encodeAbiParameters(parseAbiParameters("address, address, uint256"), [zeroAddress, to, 0n]),
   ];
