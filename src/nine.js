@@ -1,17 +1,17 @@
 // The Nine screen: the nine picks as a three by three grid of boxes, and, once $9BOX is set, the
 // panel that buys all of them with $9BOX in one transaction from the visitor's own wallet.
-import { formatEther, parseEther, toHex } from "viem";
+import { formatEther, parseEther } from "viem";
 import { HOLD, HOME_BPS, HOME_MAX_BPS, MAX_WEI, MIN_WEI, balanceOf, buildBuy, minOut, received, split } from "../shared/basket.js";
 import { play } from "./sound.js";
-import { $, age, api, count, delta, fill, h, icon, logo, money, note, num, sleep, spark } from "./util.js";
+import { $, age, api, count, delta, fill, h, icon, logo, money, note, num, spark } from "./util.js";
+import { eth, sendTx } from "./wallet.js";
 
 const HOME_STEP = 500; // 5% a press
 const AMOUNTS = ["0.05", "0.1", "0.25", "0.5"];
 const SLIPS = [300, 500, 1000];
 const s = { hooks: null, data: null, at: 0, weights: new Map(), homeBps: HOME_BPS, slip: 500, quote: null, asked: 0, busy: false, timer: 0, held: null };
 const nowSec = () => Date.now() / 1000;
-// An ETH amount without needless zeros.
-const eth = (wei) => String(Number(Number(formatEther(wei)).toPrecision(4)));
+const say = (text) => note($("nineNote"), text);
 const whole = (v) => (v / 10n ** 18n).toLocaleString("en-US");
 const pc = (v) => `${Number(v.toFixed(1))}%`;
 const weights = () => s.data.picks.map((c) => s.weights.get(c.token) ?? 1);
@@ -177,7 +177,7 @@ async function buy(ev) {
       return { token: l.token, hook: p.hook, wei: l.wei, min: minOut(BigInt(p.out), s.slip) };
     });
     const tx = buildBuy({ to: from, home: plan[0], coins: plan.slice(1), deadline: Math.floor(nowSec()) + 600 });
-    const { hash, receipt } = await send(provider, from, tx);
+    const { hash, receipt } = await sendTx(provider, from, tx, say);
     finish(list, received(receipt.logs, from), hash);
     s.held = await balanceOf(provider, s.data.home.token, from).catch(() => s.held);
   } catch (e) {
@@ -194,28 +194,6 @@ async function connect(provider) {
   await s.hooks.ensureChain(provider);
   s.held = await balanceOf(provider, s.data.home.token, from);
   return from;
-}
-
-// Checks the ETH balance, tries the transaction out, asks for a signature and waits for the receipt.
-async function send(provider, from, tx) {
-  const out = $("nineNote");
-  const call = { from, to: tx.to, data: tx.data, value: toHex(tx.value) };
-  const have = BigInt(await provider.request({ method: "eth_getBalance", params: [from, "latest"] }));
-  if (have <= tx.value) throw new Error(`This wallet holds ${eth(have)} ETH on Robinhood Chain, which is not enough for this buy and its network fee.`);
-  let gas;
-  try {
-    gas = BigInt(await provider.request({ method: "eth_estimateGas", params: [call] }));
-  } catch (e) {
-    if (e?.code === 4001) throw e;
-    throw new Error("A test run of this buy failed, so nothing was sent. Prices may have moved. Try again.");
-  }
-  note(out, "Confirm the buy in your wallet.");
-  const hash = await provider.request({ method: "eth_sendTransaction", params: [{ ...call, gas: toHex((gas * 13n) / 10n) }] });
-  note(out, "Sent. Waiting for Robinhood Chain to confirm it.");
-  const receipt = await landed(provider, hash);
-  if (!receipt) throw new Error("Not confirmed yet. Look the transaction up in your wallet before you buy again.");
-  if (BigInt(receipt.status) !== 1n) throw new Error("The buy did not go through and your ETH stayed in your wallet, apart from the network fee.");
-  return { hash, receipt };
 }
 
 // Buys the $9BOX a wallet is short of. The transaction fails rather than deliver less than that.
@@ -244,7 +222,7 @@ async function topUp() {
       }
       if (q.out < need) throw new Error("The price of $9BOX is moving. Try again.");
       note(out, `Confirm in your wallet: ${whole(need)} $9BOX for about ${eth(wei)} ETH.`);
-      await send(provider, from, buildBuy({ to: from, home: { token: home.token, hook: q.hook, wei, min: need }, coins: [], deadline: Math.floor(nowSec()) + 600 }));
+      await sendTx(provider, from, buildBuy({ to: from, home: { token: home.token, hook: q.hook, wei, min: need }, coins: [], deadline: Math.floor(nowSec()) + 600 }), say);
       s.held = await balanceOf(provider, home.token, from);
     }
     note(out, s.held >= HOLD ? "Done. You can buy the nine now." : "", "ok");
@@ -254,15 +232,6 @@ async function topUp() {
     s.busy = false;
     drawPlan();
   }
-}
-
-async function landed(provider, hash) {
-  for (let i = 0; i < 90; i++) {
-    const r = await provider.request({ method: "eth_getTransactionReceipt", params: [hash] }).catch(() => null);
-    if (r) return r;
-    await sleep(1000);
-  }
-  return null;
 }
 
 function finish(list, got, hash) {
