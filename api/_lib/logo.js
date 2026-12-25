@@ -57,3 +57,9 @@ export async function logoImage(address) {
     return once();
   });
 }
+
+// The marks of the companies, coins and goods that perp markets follow are small SVGs from one host.
+export async function marketLogo(path) {
+  const svg = await download(`https://s3-symbol-logo.tradingview.com/${path}--big.svg`);
+  return sharp(svg, { density: 512 }).resize(128, 128, { fit: "cover" }).webp({ quality: 86 }).toBuffer();
+}
