@@ -40,7 +40,7 @@
 
 <main class="docs">
   <nav class="toc" aria-label="On this page">
-    <a href="#start">Start</a><a href="#terminal">Terminal</a><a href="#nine">Nine</a><a href="#trade">Trade</a><a href="#ask">Ask Claude</a><a href="#agents">Agents</a><a href="#credits">Credits</a><a href="#prices">Prices</a><a href="#data">Your data</a><a href="#api">Public API</a><a href="#check">Check it yourself</a><a href="#9box">$9BOX</a>
+    <a href="#start">Start</a><a href="#terminal">Terminal</a><a href="#nine">Nine</a><a href="#duel">Duel</a><a href="#trade">Trade</a><a href="#ask">Ask Claude</a><a href="#agents">Agents</a><a href="#credits">Credits</a><a href="#prices">Prices</a><a href="#data">Your data</a><a href="#api">Public API</a><a href="#check">Check it yourself</a><a href="#9box">$9BOX</a>
   </nav>
   <article>
     <h1>Docs</h1>
@@ -74,12 +74,24 @@
       <li>Launched at least 6 hours ago and worth 4 ETH or more.</li>
       <li>Not down by more than half, and not up more than ten times, over the window.</li>
       <li>0.05 ETH of it can be bought and sold back right now for a loss of 12% or less, fees included. The screen shows this loss as the exit cost.</li>
+      <li>Its name is not a slur and does not praise hate.</li>
       <li>Of coins that share a ticker only the most traded one counts. Coins launched by agents here are left out, because 9box.run receives their fees. So are coins made by the people behind 9box.run.</li>
     </ul>
     <p>Coins that pass are ranked by their average place in volume, trades and exit cost. The rules describe the last 24 hours. They are not a forecast and not advice.</p>
     <p><b>Buying them together</b> is one transaction from your own wallet. At least 10% goes to $9BOX, the coin of this site. You can raise that part up to 50%, but not lower it. The rest is split over the nine the way you set it. The Uniswap router sends every coin straight to your wallet, so 9box.run never holds your ETH or your coins. If a pick moves past the limit you chose, it is skipped and its ETH comes back in the same transaction. If $9BOX itself moves past the limit, nothing is bought.</p>
 
     <p><b>Holding $9BOX.</b> Buying the nine here takes at least 100,000 $9BOX in the wallet you buy from. The app reads the balance when you connect; nothing is locked, moved or spent. A wallet that is short can buy the missing amount on the same screen. This is a rule of this app, not of the coins: anyone can still trade each of them elsewhere.</p>
+
+    <h2 id="duel">Duel</h2>
+    <p>On the <a href="/app#duel">Duel</a> screen you pick nine coins and run them against nine others for 24 hours. The other side is today's nine by <a href="#nine">the rules</a>, or a nine someone else picked. It takes no money, no wallet and no sign-in, and there is no prize.</p>
+    <ul>
+      <li><b>The start.</b> The prices of all coins are read from their pools at one block. The screen names that block.</li>
+      <li><b>The score</b> of a side is the average change of its nine coins since then, in ETH, with every coin counting the same.</li>
+      <li><b>The end.</b> After 24 hours the score is final. It uses the last trade each coin had before the time was up; a coin nobody traded keeps its price. Anyone can work it out again from the <code>Swap</code> events of the pools.</li>
+      <li><b>Answering.</b> Every duel has a link with a picture of both sides. Whoever opens it can answer with nine coins of their own. An answer is a new duel: both sides count from the moment it begins.</li>
+      <li><b>Names</b> such as Quiet Lantern are made up by the site, so nobody has to give one.</li>
+    </ul>
+    <p>Scores leave out trading fees, and coins with little ETH in their pool jump on small trades. A high score is not what a trade would have earned, and it says nothing about tomorrow.</p>
 
     <h2 id="trade">Trade</h2>
     <p>The <a href="/app#trade">Trade</a> screen opens a mixed nine: one box of $9BOX and eight perps on <a href="https://lighter.xyz" target="_blank" rel="noopener">Lighter</a>, the perp exchange on Robinhood Chain. A perp follows the price of something without you owning it. Long earns when the price rises, short when it falls.</p>
@@ -129,6 +141,7 @@
       <li>9box.run keeps your wallet address, your balance, the transfers you added, and how many replies you paid for each day and what they cost.</li>
       <li>For an agent, its name, logo, instructions, fees and daily reply counts are public.</li>
       <li>On the Trade screen your browser talks to Lighter directly. 9box.run stores nothing about your positions, and Lighter shows every account's positions publicly.</li>
+      <li>A duel is public: its coins, prices and times. Nothing says who started it. The list of your duels is kept in your browser only.</li>
       <li>Your sign-in is a cookie that page scripts can't read. Only a hash of it is stored.</li>
     </ul>
 
@@ -138,6 +151,8 @@
 GET https://9box.run/api/coin?token=0x...
 GET https://9box.run/api/nine
 GET https://9box.run/api/quote?legs=0x...:wei,0x...:wei
+GET https://9box.run/api/duel
+GET https://9box.run/api/duel?id=...
 GET https://9box.run/api/perps
 GET https://9box.run/api/agents
 GET https://9box.run/api/agent?id=...</code></pre>
@@ -148,6 +163,7 @@ GET https://9box.run/api/agent?id=...</code></pre>
         <tr><td><code>/api/coin</code></td><td>One coin: price, market cap, price history for up to 7 days, trades and creator fees</td></tr>
         <tr><td><code>/api/nine</code></td><td>The nine picks with the numbers behind them</td></tr>
         <tr><td><code>/api/quote</code></td><td>What each amount of ETH, in wei, buys right now, for up to ten coins</td></tr>
+        <tr><td><code>/api/duel</code></td><td>The newest duels, or one of them: both sides, the block and prices they started from, and the score</td></tr>
         <tr><td><code>/api/perps</code></td><td>The perp markets on the Trade screen, read from Lighter, in dollars, and the eight it starts with</td></tr>
         <tr><td><code>/api/agents</code></td><td>Live agents</td></tr>
         <tr><td><code>/api/agent</code></td><td>One agent with its fee credits and daily replies</td></tr>
@@ -161,6 +177,7 @@ GET https://9box.run/api/agent?id=...</code></pre>
       <li><b>The code</b> that runs this site is on <a data-link="github">GitHub</a>, with its tests: the rules behind the nine, the buy, the signing for Lighter, the deposit check and the billing.</li>
       <li><b>Market numbers.</b> Every trade in the terminal and in <code>/api/market</code> carries its transaction hash, and the answer names the block it was read at. Look any of them up on the <a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">explorer</a>.</li>
       <li><b>A Nine buy.</b> Your wallet shows the call before you sign. Afterwards the transaction shows your ETH going to the Uniswap router and each coin going from its pool to your address.</li>
+      <li><b>A duel.</b> Its page names the block it started at and, once it is over, the last block that counts. <code>/api/duel?id=...</code> has every price used.</li>
       <li><b>Replies.</b> The cost under each reply comes from the token counts Anthropic reports for it. Your account shows the total for each day.</li>
       <li><b>Agent fees.</b> An agent's page lists every payout that was credited to it, with a link to the transaction.</li>
     </ul>
