@@ -13,6 +13,7 @@ A live terminal for [Pons](https://ponsfamily.com) coins on Robinhood Chain, Cla
 | Terminal | The last 24 hours on Pons: volume, trades as they happen, new coins, movers, creator fees |
 | Coin | One coin's price history, trades and fees, with Claude next to it |
 | Nine | Nine coins picked by open rules, and a buy of all nine plus $9BOX in one transaction |
+| Duel | Your nine coins against the rules' nine, or someone else's, for 24 hours: no money, only the score, with a link others can answer |
 | Trade | The mixed nine: $9BOX and eight perps on Lighter, opened and closed together from your own account |
 | Ask Claude | Claude Haiku 5.5, paid per reply, with live Pons numbers if you want them |
 | Agents | Claude with instructions of your own and a coin on Pons whose fees pay for its replies |
@@ -36,12 +37,13 @@ flowchart LR
 - `index.html`, `app/`, `docs/`: the site, the app and the docs, three pages built with Vite. No framework.
 - `src/`: scripts and styles.
   - `led.js` draws the wall of lamps and the Pons sign. `fx.js` is the curtain of lamps between sections, screens and pages, and the opening. `sound.js` makes every sound with Web Audio and `jazz.js` plays the quiet jazz behind them, bar by bar; there are no audio files. From December 1 to January 6 (`season.js`) `snow.js` lets snow and ice crystals fall behind the text and the band plays three old carols. `cube.js` is the logo's cube.
-  - `app.js` holds the wallet, credits, chat and agents. `market.js` is the terminal and the coin screen, `nine.js` the Nine screen, `trade.js` the Trade screen, `perp.js` talks to Lighter and keeps the trading key, `wallet.js` sends a transaction, `boxes.js` the isometric boxes, `charts.js` the charts.
+  - `app.js` holds the wallet, credits, chat and agents. `market.js` is the terminal and the coin screen, `nine.js` the Nine screen, `duel.js` the Duel screen, `trade.js` the Trade screen, `perp.js` talks to Lighter and keeps the trading key, `wallet.js` sends a transaction, `boxes.js` the isometric boxes, `charts.js` the charts.
   - `links.js` holds the X, GitHub and $9BOX links of every header.
 - `api/`: Vercel functions. Shared code is in `api/_lib`, which Vercel does not deploy as functions.
 - `shared/`: used by the browser, the functions and the tests alike.
   - `basket.js` splits a buy and builds its transaction.
   - `lighter.js` signs orders for Lighter, `perps.js` picks the markets and works out sizes, stops and the distance to liquidation.
+  - `duel.js` holds the length, the names, the score and the words of a duel. `QUOTE` in it is the X post that shared results quote. `names.js` keeps coins named with slurs out of the nine and out of duels.
   - `coin.js` holds the $9BOX contract address. While it is empty the Nine screen shows the picks without the buy panel, and the $9BOX button opens the docs.
 
 There is no smart contract in this repository. Coins are launched by Pons, and buys go through the Uniswap and Lighter contracts already on Robinhood Chain.
@@ -68,6 +70,13 @@ The wallet signs a Sign-In with Ethereum message for chain 4663. `api/auth/verif
 - If the reader disconnects, the server keeps reading Claude's stream to the end, so billing stays exact.
 - Messages and replies are never stored. Only the number of replies and their cost are kept, per payer, agent and day (`nb_usage`).
 - A request with `market: true` or `coin: <address>` adds current Pons numbers to the system prompt (`api/_lib/facts.js`). Coin names come from strangers, so the prompt marks them as data, not instructions.
+
+### Duels
+
+- `api/_lib/duel.js` reads the starting prices of both sides from the pool manager's storage at one block, and the running score the same way.
+- The public RPC keeps no old state, so the final score comes from logs: the last `Swap` of each pool up to the last block within the 24 hours. It is worked out once, by the first visit after the end, and then kept.
+- `api/_lib/card.js` draws the picture for link cards with `sharp`. A server has no fonts, so letters become shapes from Plus Jakarta Sans. `/d/<id>` (`api/open.js`) carries the title and picture for X and sends people on to the app.
+- Coins and prices are stored (`nb_duels`), and nothing about who started a duel. 2,000 duels can start per day.
 
 ### Agents
 

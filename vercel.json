@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "functions": {
+    "api/{card,open}.js": {
+      "maxDuration": 60,
+      "includeFiles": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-{500,700}-normal.woff"
+    },
     "api/**/*.js": {
       "maxDuration": 120
     }
@@ -20,6 +24,12 @@
       ],
       "destination": "https://9box.run/$1",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/d/:id",
+      "destination": "/api/open?id=:id"
     }
   ],
   "headers": [
