@@ -4,6 +4,7 @@ import { chart } from "./charts.js";
 import { arrive, flip } from "./fx.js";
 import { capChart, m, onMarket, openCoin, startMarket, tile } from "./market.js";
 import { askedBefore, startBoxy } from "./boxy.js";
+import { openDuel, startDuel } from "./duel.js";
 import { openNine, startNine } from "./nine.js";
 import { openTrade, startTrade } from "./trade.js";
 import "./snow.js";
@@ -474,16 +475,17 @@ function autoGrow() {
 }
 
 // ---------- screens ----------
-// #terminal, #coin=<address>, #chat, #loop, #agent=<id>, #account
-const TAB = { terminal: "terminal", coin: "terminal", nine: "nine", trade: "trade", chat: "chat", loop: "loop", agent: "loop", account: "account" };
+// #terminal, #coin=<address>, #nine, #duel, #duel=<id>, #answer=<id>, #trade, #chat, #loop, #agent=<id>, #account
+const TAB = { terminal: "terminal", coin: "terminal", nine: "nine", duel: "duel", trade: "trade", chat: "chat", loop: "loop", agent: "loop", account: "account" };
 const VIEWS = Object.keys(TAB);
 let routed = false;
 async function route() {
   const hash = location.hash.slice(1).toLowerCase();
   const agentId = /^agent=([0-9a-f]{16})$/.exec(hash)?.[1];
   const token = /^coin=(0x[0-9a-f]{40})$/.exec(hash)?.[1];
-  const view = agentId ? "agent" : token ? "coin" : VIEWS.includes(hash) && hash !== "coin" && hash !== "agent" ? hash : "terminal";
-  const moved = view !== state.view || !!agentId || !!token;
+  const duel = /^(duel|answer)=([0-9a-f]{12})$/.exec(hash);
+  const view = agentId ? "agent" : token ? "coin" : duel ? "duel" : VIEWS.includes(hash) && hash !== "coin" && hash !== "agent" ? hash : "terminal";
+  const moved = view !== state.view || !!agentId || !!token || !!duel;
   state.view = view;
   boxy.show(!["chat", "coin", "agent"].includes(view));
   const show = () => {
@@ -509,6 +511,7 @@ async function route() {
     }
   } else if (view === "agent") openAgent(agentId, true);
   else if (view === "nine") openNine();
+  else if (view === "duel") openDuel(duel && { id: duel[2], answer: duel[1] === "answer" });
   else if (view === "trade") openTrade();
   else if (view === "loop") loadAgents();
   else if (view === "account") render();
@@ -746,6 +749,7 @@ const came = arrive();
   });
   const wallet = { view: () => state.view, explorer: () => state.cfg?.chain.explorer || "https://robinhoodchain.blockscout.com", pickProvider, ensureChain, walletError };
   startNine(wallet);
+  startDuel({ view: () => state.view });
   // The one wallet this browser has, if there is no choice to make. Asking it who is connected opens nothing.
   startTrade({ ...wallet, quietProvider: () => state.provider || (announced.length === 1 ? announced[0].provider : announced.length ? null : window.ethereum) });
   drawPreview();

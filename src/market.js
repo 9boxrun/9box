@@ -1,4 +1,5 @@
 // The Terminal and Coin screens: Pons data from /api/market and /api/coin, refreshed while visible.
+import { rude } from "../shared/names.js";
 import { BoxField } from "./boxes.js";
 import { chart } from "./charts.js";
 import { $, age, api, clock, count, dayClock, delta, fill, h, jump, logo, money, num, pct, short, spark } from "./util.js";
@@ -118,7 +119,7 @@ function drawRows() {
 
 function drawTicker(d) {
   const item = (c, twin) => h("a", { href: `#coin=${c.token}`, tabindex: twin ? "-1" : null, "aria-hidden": twin ? "true" : null }, h("b", { text: c.symbol }), h("span", { text: money(c.mcap, d.ethUsd) }), delta(c.change));
-  const top = d.coins.slice(0, 24);
+  const top = d.coins.filter((c) => !rude(c.name, c.symbol)).slice(0, 24);
   $("tickRun").replaceChildren(...top.map((c) => item(c)), ...top.map((c) => item(c, true)));
   $("tickRun").style.animationDuration = `${top.length * 3.4}s`;
   $("ticker").hidden = !top.length;
