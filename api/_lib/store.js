@@ -1,4 +1,4 @@
-// Storage for sign-in nonces, sessions, credit balances, deposits and Loop agents.
+// Storage for sign-in nonces, sessions, credit balances, deposits, Loop agents and duels.
 // Production: Neon Postgres (DATABASE_URL from the Vercel Marketplace integration).
 // Tests and local dev: an in-memory stand-in, only when NINEBOX_MEMORY_DB=1.
 // Balances are integer micro-USD, keyed by wallet address or by "agent:<id>" for an agent's fee credits.
@@ -59,6 +59,7 @@ function agentRow(r) {
     createdAt: new Date(r.created_at).getTime(),
   };
 }
+const duelRow = (r) => ({ id: r.id, vs: r.vs, at: Number(r.at), block: Number(r.block), a: r.a, b: r.b, final: r.final });
 const hashToken = (t) => createHash("sha256").update(t).digest("hex");
 
 function postgres(url) {
@@ -76,6 +77,8 @@ function postgres(url) {
     usage: `${prefix}usage`,
     logos: `${prefix}logos`,
     free: `${prefix}free`,
+    duels: `${prefix}duels`,
+    kept: `${prefix}kept`,
   };
 
   let ready;
@@ -108,6 +111,12 @@ function postgres(url) {
       ),
       sql.query(`CREATE INDEX IF NOT EXISTS ${t.usage}_by_agent ON ${t.usage} (agent_id, day DESC)`),
       sql.query(`CREATE TABLE IF NOT EXISTS ${t.free} (key text PRIMARY KEY, used integer NOT NULL)`),
+      sql.query(
+        `CREATE TABLE IF NOT EXISTS ${t.duels} (id text PRIMARY KEY, vs text, at bigint NOT NULL, block bigint NOT NULL,
+         a jsonb NOT NULL, b jsonb NOT NULL, final jsonb)`,
+      ),
+      sql.query(`CREATE INDEX IF NOT EXISTS ${t.duels}_by_time ON ${t.duels} (at DESC)`),
+      sql.query(`CREATE TABLE IF NOT EXISTS ${t.kept} (key text PRIMARY KEY, value jsonb NOT NULL, at timestamptz NOT NULL DEFAULT now())`),
       sql.query(`CREATE TABLE IF NOT EXISTS ${t.logos} (address text PRIMARY KEY, webp text NOT NULL, at timestamptz NOT NULL DEFAULT now())`),
     ]);
   const q = async (text, params) => {
@@ -314,6 +323,31 @@ function postgres(url) {
       await q(`INSERT INTO ${t.logos} (address, webp) VALUES ($1, $2) ON CONFLICT (address) DO NOTHING`, [address, Buffer.from(image).toString("base64")]);
       if (Math.random() < 0.02) await q(`DELETE FROM ${t.logos} WHERE at < now() - interval '60 days'`, []);
     },
+    // Duels: the coins and starting prices of both sides, and the closing prices once the 24 hours are over.
+    async addDuel(d) {
+      const rows = await q(`INSERT INTO ${t.duels} (id, vs, at, block, a, b) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING RETURNING id`, [
+        d.id, d.vs, d.at, d.block, JSON.stringify(d.a), JSON.stringify(d.b),
+      ]);
+      return rows.length === 1;
+    },
+    async duel(id) {
+      const [r] = await q(`SELECT * FROM ${t.duels} WHERE id = $1`, [id]);
+      return r ? duelRow(r) : null;
+    },
+    async duels(limit = 12) {
+      return (await q(`SELECT * FROM ${t.duels} ORDER BY at DESC, id LIMIT $1`, [limit])).map(duelRow);
+    },
+    async closeDuel(id, final) {
+      await q(`UPDATE ${t.duels} SET final = $2 WHERE id = $1 AND final IS NULL`, [id, JSON.stringify(final)]);
+    },
+    // One small value by name, with the time it was kept (Unix seconds).
+    async keep(key, value) {
+      await q(`INSERT INTO ${t.kept} (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, at = now()`, [key, JSON.stringify(value)]);
+    },
+    async kept(key) {
+      const [r] = await q(`SELECT value, at FROM ${t.kept} WHERE key = $1`, [key]);
+      return r ? { value: r.value, at: Math.floor(new Date(r.at).getTime() / 1000) } : null;
+    },
     // Tests only: remove this prefix's tables.
     async dropTestTables() {
       if (prefix === "nb_") throw new Error("refusing to drop the real tables");
@@ -332,6 +366,8 @@ function memory() {
   const usage = new Map();
   const logos = new Map();
   const free = new Map();
+  const duels = new Map();
+  const kept = new Map();
   const live = (m, k) => {
     const e = m.get(k);
     if (e && e.expires <= Date.now()) {
@@ -347,6 +383,27 @@ function memory() {
   };
   return {
     kind: "memory",
+    async addDuel(d) {
+      if (duels.has(d.id)) return false;
+      duels.set(d.id, { ...structuredClone(d), final: null });
+      return true;
+    },
+    async duel(id) {
+      return duels.has(id) ? duelRow(structuredClone(duels.get(id))) : null;
+    },
+    async duels(limit = 12) {
+      return [...duels.values()].sort((x, y) => y.at - x.at || (x.id < y.id ? -1 : 1)).slice(0, limit).map((d) => duelRow(structuredClone(d)));
+    },
+    async closeDuel(id, final) {
+      const d = duels.get(id);
+      if (d && !d.final) d.final = structuredClone(final);
+    },
+    async keep(key, value) {
+      kept.set(key, { value: structuredClone(value), at: Math.floor(Date.now() / 1000) });
+    },
+    async kept(key) {
+      return kept.get(key) || null;
+    },
     async takeFree(key, max) {
       const n = free.get(low(key)) || 0;
       if (n >= max) return false;

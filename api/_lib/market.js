@@ -12,27 +12,27 @@ import { ethUsd } from "./price.js";
 
 const DAY = 86_400;
 export const isLogo = (v) => typeof v === "string" && v.length < 500 && /^(ipfs:\/\/[A-Za-z0-9]{40,80}$|https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/)/i.test(v);
-const NATIVE = "0x0000000000000000000000000000000000000000";
+export const NATIVE = "0x0000000000000000000000000000000000000000";
 export const MULTICALL = "0xcA11bde05977b3631167028862bE2a173976CA11";
 const REFRESH_MS = 8_000;
-const SPAN = 99_999n; // the RPC takes at most 100,000 blocks for a query over many pools
+export const SPAN = 99_999n; // the RPC takes at most 100,000 blocks for a query over many pools
 const SEC_PER_BLOCK = 0.114; // only a first guess; block timestamps set the real window
 const E18 = 1e18;
 
-const EV = {
+export const EV = {
   launched: parseAbiItem("event TokenLaunchedInstant(address indexed token, address indexed deployer, address indexed pairToken, uint256 launchConfigId, uint256 positionId, int24 startTick)"),
   registered: parseAbiItem("event PoolRegistered(bytes32 indexed poolId, address memecoin, address quoteToken, address creator)"),
   fee: parseAbiItem("event HookFeeCollected(bytes32 indexed poolId, address currency, uint256 feeAmount, uint256 taxAmount)"),
   swept: parseAbiItem("event PoolFeesSwept(bytes32 indexed poolId, uint256 protocolAmount, uint256 buybackAmount, uint256 creatorAmount, uint256 tokensLocked)"),
   swap: parseAbiItem("event Swap(bytes32 indexed id, address indexed sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)"),
 };
-const HOOK_ABI = parseAbi([
+export const HOOK_ABI = parseAbi([
   "function launches(bytes32 poolId) view returns (bool registered, bool memecoinIsCurrency0, address memecoin, address quoteToken, address creator, address buybackCreatorRecipient, uint16 creatorTaxBps, uint16 protocolFeeShareBps, uint16 buybackBurnBps, uint16 hookFeeBps, uint16 maxInternalPriceImpactBps, bool buybackEnabled, uint64 buybackVestingSeconds)",
   "function pendingFees(bytes32 poolId, address currency) view returns (uint256)",
   "function pendingCreatorTax(bytes32 poolId, address currency) view returns (uint256)",
 ]);
-const FACTORY_ABI = parseAbi(["function hookOf(address token) view returns (address)"]);
-const TOKEN_ABI = parseAbi([
+export const FACTORY_ABI = parseAbi(["function hookOf(address token) view returns (address)"]);
+export const TOKEN_ABI = parseAbi([
   "function name() view returns (string)",
   "function symbol() view returns (string)",
   "function logo() view returns (string)",

@@ -3,8 +3,10 @@
 // behind every pick are sent along so the app can show them.
 import { parseAbi } from "viem";
 import { MAX_WEI, PICKS, QUOTER, poolKey } from "../../shared/basket.js";
-import { NINEBOX_TOKEN, PONS } from "./config.js";
+import { rude } from "../../shared/names.js";
+import { NINEBOX_TOKEN, PONS, leaveOut } from "./config.js";
 import { chain, describe, market, MULTICALL } from "./market.js";
+import { store } from "./store.js";
 
 export const RULES = Object.freeze({
   trades: 80, // in 24 hours
@@ -53,6 +55,7 @@ export function eligible(coins, now, skip = new Set()) {
       return (
         !copy &&
         !skip.has(c.token) &&
+        !rude(c.name, c.symbol) &&
         c.trades >= RULES.trades &&
         c.vol >= RULES.volume &&
         c.mcap >= RULES.mcap &&
@@ -101,6 +104,18 @@ export async function nine({ client = chain(), usd, skip = [], token = NINEBOX_T
     picks: rank(good).slice(0, PICKS).map((c) => ({ ...c, cost: Number(c.cost.toFixed(4)), score: Number(c.score.toFixed(2)) })),
     home: own,
   };
+}
+
+// The nine as the site shows them, for everyone the same.
+// Coins launched by agents here pay fees to 9box.run, so they are never picked. The same goes for
+// coins the people behind the site have a stake in.
+export async function today() {
+  const db = store();
+  const ours = db ? await db.agents({ limit: 200 }).then((a) => a.map((x) => x.token?.toLowerCase()), () => []) : [];
+  const d = await nine({ skip: [...ours.filter(Boolean), ...leaveOut()] });
+  // A duel against the rules starts from the nine kept here, without reading the whole day again.
+  if (d.picks.length) await db?.keep("nine", d.picks.map((c) => c.token)).catch((e) => console.error("nine not kept", e?.message));
+  return d;
 }
 
 // "0xabc…:1000,0xdef…:2000" becomes the legs to price.
