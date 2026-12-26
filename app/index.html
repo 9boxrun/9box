@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>9box.run terminal</title>
-<meta name="description" content="A live terminal for Pons on Robinhood Chain: every ETH-paired coin, trade and creator fee, nine picks in one transaction, eight perps at once, and Claude to ask about them.">
+<meta name="description" content="A live terminal for Pons on Robinhood Chain: every ETH-paired coin, trade and creator fee, nine picks in one transaction, duels of nine against nine, eight perps at once, and Claude to ask about them.">
 <meta name="theme-color" content="#0d0628">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-48.png" sizes="48x48" type="image/png">
@@ -33,6 +33,7 @@
     <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8a10.4 10.4 0 0 0-3.3 20.3c.5.1.7-.2.7-.5v-1.9c-2.9.6-3.5-1.3-3.5-1.3-.5-1.2-1.2-1.5-1.2-1.5-.9-.7.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 1.9v2.9c0 .3.2.6.7.5A10.4 10.4 0 0 0 12 1.8Z"/></symbol>
     <symbol id="i-term" viewBox="0 0 20 20"><path d="M3 5.5 7.5 10 3 14.5M10 15h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-nine" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></symbol>
+    <symbol id="i-duel" viewBox="0 0 20 20"><path d="M3 3.5h5.5V9H3ZM11.5 11H17v5.5h-5.5ZM12 6h4v2.5M8 14H4v-2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-trade" viewBox="0 0 20 20"><path d="M6 3v3m0 7v4M4 6h4v7H4ZM14 3v4m0 6v4M12 7h4v6h-4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
   <symbol id="i-ask" viewBox="0 0 20 20"><path d="M3 5.6A2.6 2.6 0 0 1 5.6 3h8.8A2.6 2.6 0 0 1 17 5.6v5.8a2.6 2.6 0 0 1-2.6 2.6H9l-4 3v-3.1a2.6 2.6 0 0 1-2-2.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
@@ -50,6 +51,7 @@
   <nav class="tabs" aria-label="App">
     <a href="#terminal" data-tab="terminal">Terminal</a>
     <a href="#nine" data-tab="nine">Nine</a>
+    <a href="#duel" data-tab="duel">Duel</a>
     <a href="#trade" data-tab="trade">Trade</a>
     <a href="#chat" data-tab="chat">Ask Claude</a>
     <a href="#loop" data-tab="loop">Agents</a>
@@ -66,10 +68,10 @@
 <nav class="dock bf" aria-label="App">
   <a href="#terminal" data-tab="terminal"><svg><use href="#i-term"/></svg>Terminal</a>
   <a href="#nine" data-tab="nine"><svg><use href="#i-nine"/></svg>Nine</a>
+  <a href="#duel" data-tab="duel"><svg><use href="#i-duel"/></svg>Duel</a>
   <a href="#trade" data-tab="trade"><svg><use href="#i-trade"/></svg>Trade</a>
   <a href="#chat" data-tab="chat"><svg><use href="#i-ask"/></svg>Ask</a>
   <a href="#loop" data-tab="loop"><svg><use href="#i-loop"/></svg>Agents</a>
-  <a href="#account" data-tab="account"><svg><use href="#i-acct"/></svg>Account</a>
 </nav>
 
 <div class="ticker" id="ticker" hidden><div class="tk-run" id="tickRun"></div></div>
@@ -154,14 +156,48 @@
           <li>Launched at least 6 hours ago and worth 4 ETH or more</li>
           <li>Not down by more than half, and not up more than ten times, over the window</li>
           <li>0.05 ETH of it can be bought and sold back right now for a loss of 12% or less, fees included. That loss is the exit cost.</li>
+          <li>Coins named with a slur are left out</li>
           <li>Of coins that share a ticker only the most traded one counts. Coins launched by agents here, or made by the people behind 9box.run, are left out.</li>
         </ul>
         <p class="sub">The coins that pass are ranked by their average place in volume, trades and exit cost. No one picks by hand. The rules describe the last 24 hours, not the next ones: these coins can lose all their value, so spend only what you can lose.</p>
+      </section>
+      <section class="card gl duelin">
+        <header class="ch"><h2>Think you can pick better?</h2></header>
+        <p class="sub">Choose nine coins of your own and run them against these for 24 hours. No money and no wallet, only the score.</p>
+        <a class="btn w full" href="#duel">Start a duel</a>
       </section>
     </div>
   </section>
 
   <!-- Trade -->
+  <section class="view duo duel" id="v-duel" hidden>
+    <div class="col">
+      <div class="t-top"><h1 id="duTitle">Duel</h1><p class="sub" id="duSub" role="status"></p></div>
+      <section class="card gl arena" id="duArena"></section>
+      <section class="card gl" id="duPick">
+        <header class="ch"><h2>Pick your nine</h2><p class="sub">Most traded first, with the change over 24 hours</p></header>
+        <label class="find9"><span class="vh">Find a coin</span><input id="duFind" type="search" placeholder="Find a coin" autocomplete="off" spellcheck="false" maxlength="42"></label>
+        <div class="pool9" id="duList"></div>
+        <button class="btn g" id="duMore" type="button" hidden>Show more coins</button>
+      </section>
+      <section class="card gl" id="duCoins" hidden></section>
+    </div>
+    <div class="col rail">
+      <section class="card gl" id="duMine" hidden><header class="ch"><h2>Your duels</h2><p class="sub">Kept in this browser</p></header><div class="duels" id="duMineList"></div></section>
+      <section class="card gl"><header class="ch"><h2>Latest duels</h2></header><div class="duels" id="duBoard"></div></section>
+      <section class="card gl">
+        <header class="ch"><h2>How a duel works</h2></header>
+        <ul class="rules9">
+          <li>You pick nine coins. They run against the nine that <a href="#nine">our open rules</a> pick today, or against someone else's nine</li>
+          <li>All starting prices are read from the pools at the same block. The score of a side is the average change of its nine coins in ETH, each counting the same</li>
+          <li>After 24 hours the score is final. It uses the last trade each coin had before the time was up, so anyone can work it out again from the chain</li>
+          <li>No money, no prize and no wallet. A duel buys nothing, and the names are made up by the site. Prices leave out fees, so a score is not what a trade would have earned</li>
+          <li>A coin can lose everything within a day. Winning a duel says nothing about tomorrow</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
   <section class="view duo trade" id="v-trade" hidden>
     <div class="col">
       <div class="t-top"><h1>Mixed nine</h1><p class="sub" id="trWhen" role="status">Reading the markets from Lighter</p><button class="btn g sm jump" id="trJump" type="button" hidden>Open them together</button></div>
@@ -293,7 +329,7 @@
 
 <footer class="foot">
   <span>&copy; 2026 9Box Hood Labs LLC</span>
-  <nav aria-label="Footer"><a href="/">Home</a><a href="/docs">Docs</a><a href="/#privacy">Privacy</a><a data-link="x">X</a></nav>
+  <nav aria-label="Footer"><a href="/">Home</a><a href="#account">Account</a><a href="/docs">Docs</a><a href="/#privacy">Privacy</a><a data-link="x">X</a></nav>
 </footer>
 
 <dialog class="sheet gl" id="walletSheet" aria-labelledby="wsTitle">
